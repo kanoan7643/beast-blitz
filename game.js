@@ -1,8 +1,8 @@
 import {species,actions,level,maxHP,form,STEP,CAP,simulate,blankSave,readSave,grow} from './engine.js?v=2';
 import {sprite,icon,drawAll,atlas} from './art.js?v=2';
-import {audio,tone,chime,windup,impact,burst,floating} from './effects.js?v=2.2';
+import {audio,tone,chime,battleMusic,windup,impact,burst,floating} from './effects.js?v=2.3';
 import {openLobby} from './lobby.js?v=2';
-import {createNursery} from './care.js?v=2.2';
+import {createNursery} from './care.js?v=2.3';
 
 const $ = id=>document.getElementById(id);
 const show = (id,on=true)=>$(id).toggleAttribute('hidden',!on);
@@ -65,7 +65,7 @@ function settings(){
   $('lcd').setAttribute('aria-pressed',lcd);
   $('sound').setAttribute('aria-pressed',save.sound);
   $('sound').innerHTML=icon(save.sound?'sound':'mute');
-  $('sound').title=save.sound?'關閉音效':'開啟音效';
+  $('sound').title=save.sound?'關閉音樂與音效':'開啟音樂與音效';
   $('lcd').title=lcd?'切換彩色螢幕':'切換懷舊液晶螢幕';
 }
 // The game also fits the visible viewport on phones without the Fullscreen API.
@@ -227,6 +227,7 @@ async function fight(fighters,seed,side) {
   const order=x=>side?[x[1],x[0]]:x;
   const pair=order(battle.start);
   changeState('fight');
+  battleMusic(true);
   $('round').textContent='R1/8';
   $('mode').textContent=online?'好友對戰':'單人快打';
   $('log').innerHTML='';
@@ -251,6 +252,7 @@ async function fight(fighters,seed,side) {
   const outcome=battle.winner<0?'draw':battle.winner===side?'win':'loss';
   const gain=grow(save,pair[0].id,outcome);
   persist();
+  battleMusic(false);
   changeState('result');
   if(outcome!=='draw'){
     const winner=outcome==='win'?0:1;

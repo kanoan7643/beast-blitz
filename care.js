@@ -1,7 +1,7 @@
 import {kinds,applyCare,duel,fighter,identity,health,line,stage,nextEgg,careProtocol,parseNest} from './care-engine.js';
 import {icon} from './art.js?v=2';
 import {mini,screen} from './lcd-art.js?v=2.2';
-import {tone,chime,stacked} from './effects.js?v=2.2';
+import {tone,chime,battleMusic,stacked} from './effects.js?v=2.3';
 import {signature} from './moves.js?v=2.1';
 import {openLobby} from './lobby.js?v=2';
 import {openSave} from './care-save.js';
@@ -228,6 +228,7 @@ export function createNursery(ui) {
     const unit=i=>machine(i,null,`<div class="gauge"><div><b>${i?room?'2P':'CPU':'1P'}</b>${names[i]}<em id="health${i}">${max[i]} HP</em></div>${meter(max[i],max[i])}</div>`);
     root.className='careBattle';
     document.body.dataset.page='fight';
+    battleMusic(true);
     window.scrollTo(0,0);
     root.innerHTML=`<div class="versusLine"><span class="slashes"></span>${room?'好友連線':'電腦對戰'}<span class="rule"></span><b id="hitCount">接點連線中</b></div>
       <div class="twin">${unit(0)}<div class="joint"><i></i><i></i><i></i><b></b></div>${unit(1)}</div>
@@ -272,6 +273,7 @@ export function createNursery(ui) {
     const outcome=result.winner<0?'draw':result.winner===side?'win':'loss';
     const growth=change(s=>applyCare(s.pets[s.current],outcome));
     anim.forEach((s,i)=>{s.strike=null;s.ko=result.winner>=0 && (result.winner===side)!==(i===0);s.won=result.winner>=0&&!s.ko});
+    battleMusic(false);
     mode='result';lock(false);
     document.body.dataset.page='result';
     const evolved=growth?.changed;

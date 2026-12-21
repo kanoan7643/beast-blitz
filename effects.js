@@ -1,3 +1,4 @@
+import {battleLoop} from './music.js';
 import {species} from './engine.js?v=2';
 import {signature,renderMove,motion} from './moves.js?v=2.1';
 const specialFX=['flame','frost','stone','bolt'];
@@ -17,13 +18,37 @@ const screens=document.querySelectorAll('.quickShell i');
 let glass;
 const palettes = [['#ff424b','#ffb107','#fff680'],['#54a5fc','#67f7ff','#edffff'],['#4edf81','#a9f154','#ffff96'],['#aa56ff','#ee7eff','#fff450']];
 
+let fighting=false,loop,track;
+export function battleMusic(on){
+  fighting=on;
+  if(on && !muted && !track){
+    loop??=battleLoop(sound);
+    const source=sound.createBufferSource(),volume=sound.createGain();
+    source.buffer=loop;
+    source.loop=true;
+    source.connect(volume).connect(sound.destination);
+    volume.gain.value=0;
+    source.start();
+    track={source,volume};
+  }
+  if(!track)return;
+  const {source,volume}=track;
+  const now=sound.currentTime;
+  volume.gain.setTargetAtTime(on && !muted ? .25 : 0,now,on ? .012 : .045);
+  if(!on){
+    source.stop(now+.24);
+    track=null;
+  }
+}
+
 export function audio(enable) {
   muted=!enable;
-  if (!enable) return;
+  if (!enable) {battleMusic(fighting);return;}
   try {
     sound??=new (window.AudioContext||window.webkitAudioContext)();
     if (sound.state==='suspended') sound.resume().catch(()=>{});
   } catch { muted=true; }
+  if(fighting)battleMusic(true);
 }
 
 export function tone(freq=500,end=660,length=.08,delay=0,type='square',volume=.04) {
