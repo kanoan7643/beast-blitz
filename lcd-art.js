@@ -1,6 +1,6 @@
 // A small 112 × 64 LCD. The drawings use a fixed dot grid, including in colour mode.
 import {kinds} from './care-engine.js';
-import {renderMove} from './moves.js';
+import {renderMove} from './moves.js?v=2.1';
 
 const cells = [
 `
@@ -237,16 +237,17 @@ export function mini(id,mono=false) {
   return c.toDataURL();
 }
 const digits=['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001010010010','111101111101111','111101111001111'];
-function landscape(c,lcd,t) {
-  c.fillStyle=lcd?paper:'#b6ebff';c.fillRect(0,0,112,64);
+function landscape(c,lcd,t,pad) {
+  const width=112+pad*2;
+  c.fillStyle=lcd?paper:'#b6ebff';c.fillRect(-pad,0,width,64);
   c.fillStyle=lcd?'#a2b47a':'#f9f0b4';
   for(let y=-5;y<=5;y++){const r=Math.round(Math.sqrt(28-y*y));c.fillRect(85-r,11+y,r*2,1)}
   for(const [x,y] of [[10,11],[68,19],[43,6],[99,8]]){
     c.fillStyle=lcd?'#acbe83':'#fff';
-    const dx=Math.floor(t/3200+x)%125-12;
+    const dx=Math.floor(t/3200+x)%(width+13)-12-pad;
     c.fillRect(dx,y,14,2);c.fillRect(dx+3,y-2,5,2);c.fillRect(dx+7,y-1,4,1);
   }
-  for(let x=0;x<112;x++){
+  for(let x=-pad;x<112+pad;x++){
     const y=47-Math.floor(Math.abs(x-56)*.22+3*Math.sin(x*.17)+2*Math.sin(x*.52));
     c.fillStyle=lcd?'#adbf84':'#87c5bd';c.fillRect(x,y,1,55-y);
     const ridge=52-Math.floor(Math.abs(x-56)*.13+2*Math.sin(x*.22));
@@ -257,18 +258,23 @@ function landscape(c,lcd,t) {
     for(let i=0;i<3;i++)for(let j=0;j<5+i;j++)c.fillRect(x-j,y+i*4+j,j*2+1,1);
     c.fillRect(x-1,y+15,3,54-y-15);
   }
-  c.fillStyle=lcd?'#455a36':'#305348';c.fillRect(0,55,112,1);
-  c.fillStyle=lcd?'#94a670':'#d8af71';c.fillRect(0,56,112,8);
-  for(let x=0;x<111;x+=4){
+  c.fillStyle=lcd?'#455a36':'#305348';c.fillRect(-pad,55,width,1);
+  c.fillStyle=lcd?'#94a670':'#d8af71';c.fillRect(-pad,56,width,8);
+  for(let x=-4*Math.floor(pad/4);x<111+pad;x+=4){
     c.fillStyle=lcd?'#6e8553':'#9e805b';c.fillRect(x,57+(x*17)%6,2,1);
     if(x%12===0){c.fillRect(x,54,2,1);c.fillRect(x+2,53,1,1)}
   }
 }
 export function screen(canvas,data,now) {
-  const {id,lcd,warm=0,flip=false,battle=false,action='',start=0,strike}=data;
+  const {id,lcd,warm=0,flip=false,battle=false,vertical=false,action='',start=0,strike}=data;
+  // Add scenery to a wide LCD instead of stretching the monster on rotation.
+  const half=battle&&canvas.clientHeight?Math.max(38,Math.round(32*canvas.clientWidth/canvas.clientHeight)):56;
+  if(canvas.width!==2*half)canvas.width=2*half;
+  const pad=half-56;
   const c=canvas.getContext('2d');
+  c.setTransform(1,0,0,1,pad,0);
   const age=now-start;
-  landscape(c,lcd,now);
+  landscape(c,lcd,now,pad);
   const playing=strike&&age>=0&&age<3200;
   const attack=playing&&data.attacking,hit=playing&&!data.attacking&&age>=1740;
   const damage=hit&&!strike.miss;
@@ -333,8 +339,22 @@ export function screen(canvas,data,now) {
   if(playing) {
     const side=flip?-1:1;
     const scale=strike.special?1.15:.65;
-    if(attack&&age>=760&&age<=1310)renderMove(c,strike.fx,(age-760)/550,flip?36:76,flip?-4:116,31,side,lcd,false,scale);
-    if(!attack&&age>=1380&&age<1790)renderMove(c,strike.fx,(age-1380)/410,flip?-3:115,56,strike.miss?13:32,-side,lcd,false,scale);
+    if(vertical){
+      // In portrait, meet the contacts at the centre of the upper/lower edge.
+      c.save();c.translate(56,32);c.rotate(Math.PI/2);
+      if(attack&&age>=760&&age<=1310){
+        const t=(age-760)/550;
+        renderMove(c,strike.fx,t,0,side*38,side*17*(t-1),side,lcd,false,scale);
+      }
+      if(!attack&&age>=1380&&age<1790){
+        const t=(age-1380)/410;
+        renderMove(c,strike.fx,t,side*36,0,strike.miss?side*24*t:0,-side,lcd,false,scale);
+      }
+      c.restore();
+    } else {
+      if(attack&&age>=760&&age<=1310)renderMove(c,strike.fx,(age-760)/550,flip?36:76,flip?-4-pad:116+pad,31,side,lcd,false,scale);
+      if(!attack&&age>=1380&&age<1790)renderMove(c,strike.fx,(age-1380)/410,flip?-3-pad:115+pad,56,strike.miss?13:32,-side,lcd,false,scale);
+    }
     if(damage&&age<2530)renderMove(c,strike.fx,(age-1740)/790,56,56,31,-side,lcd,true,scale);
     if(damage&&age<2790){
       c.fillStyle=lcd?ink:'#791e35';

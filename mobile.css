@@ -1,0 +1,388 @@
+/* Both consoles share a single viewport. Rotating never replaces the battle. */
+#expand{display:none}
+#expand[aria-pressed=false] path+path,#expand[aria-pressed=true] path:first-child{display:none}
+@media (orientation:portrait) and (max-width:840px), (orientation:landscape) and (max-height:560px) {
+  body{
+    --pad-top:max(9px,env(safe-area-inset-top));
+    --pad-bottom:max(13px,env(safe-area-inset-bottom));
+    --gutter:clamp(10px,3vw,20px);
+    --link:clamp(19px,3.4vmin,33px);
+    --key:clamp(42px,10.8vmin,50px);
+    --space:clamp(10px,3vmin,16px);
+    --bar:clamp(15px,4vmin,22px);
+    align-items:flex-start;
+    min-height:100dvh;
+  }
+  body[data-game] main {
+    margin:0 auto;
+    width:100%;
+    padding:var(--pad-top) max(var(--gutter),env(safe-area-inset-right)) var(--pad-bottom) max(var(--gutter),env(safe-area-inset-left));
+  }
+  header{padding:0}
+  header .tools{gap:clamp(5px,1.65vmin,10px)}
+  .tools #expand{display:inline-flex}
+  .tools .tool,header .tools #lcd{height:var(--key);min-width:var(--key);font-size:18px;padding:0;gap:4px}
+  header #lcd .icon{display:inline-block;width:23px;height:23px}
+  header #lcd span{display:none}
+  #modes button{font-size:clamp(15px,4.2vmin,20px);height:calc(var(--key) - 4px);gap:6px}
+  .plastic{font-size:clamp(15px,4.3cqw,22px)}
+  .cabinet .keyPad{min-height:var(--key)}
+  .careTools .mini{height:var(--key);font-size:clamp(15px,4.1vmin,19px)}
+  .careHint,.personal,.personal span,.trackHead,.trackHead b{font-size:var(--bar)}
+  .numbers span{font-size:clamp(14px,3.6vmin,18px)}
+  .numbers b{font-size:clamp(16px,4.5vmin,22px)}
+  .pair{gap:var(--space);margin-top:clamp(15px,4.5vmin,24px)}
+  .pair .cta,#post .pair .cta{height:clamp(48px,13.5vmin,68px);font-size:clamp(17px,4.8vmin,24px);letter-spacing:0;gap:6px}
+  #raise{height:var(--key);font-size:16px}
+  #notice{bottom:12%;font-size:16px}
+
+  /* Keep the usable area between the phone's cutouts. Reserve only one
+     toolbar and the current turn or match results during a battle. */
+  body[data-game=quick] main,body[data-game=care]:is([data-page=fight],[data-page=result]) main{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto minmax(0,1fr) auto auto;
+    height:100vh;height:100dvh;
+    gap:0 var(--space);
+  }
+  body[data-game=quick] #home[hidden]{display:none!important}
+  body[data-game=quick] main>.bezel,.careBattle>.twin {
+    grid-area:2 / 1 / 3 / -1;
+    min-height:0;min-width:0;align-self:stretch;
+    margin:var(--space) 2px calc(var(--space) + 8px);
+  }
+  body[data-game=quick] .stage{width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;container-type:size}
+  body[data-page=home] header,body[data-game=quick][data-page=result] header{grid-area:1 / 1 / 2 / -1;margin:0}
+  body[data-game=quick] main>.controls{grid-area:3 / 1 / 4 / -1;margin:0 2px;min-height:0}
+  body[data-page=fight] #fight,.careBattle{display:contents}
+  body:is([data-page=fight],[data-page=result]) header{grid-area:1 / 2;margin:0;padding:0}
+  body:is([data-page=fight],[data-page=result]) :is(#modes,#help),
+  body[data-page=fight] header h1,body[data-game=care][data-page=result] header h1{display:none}
+  .careBattle>.versusLine,#fight>.strip{grid-area:1 / 1;margin:0;gap:9px;white-space:nowrap;align-self:center}
+  .versusLine,.strip h2{font-size:clamp(17px,4.5vmin,23px)}
+  .versusLine b,#live{font-size:var(--bar)}
+  #speed{height:var(--key);min-width:var(--key);font-size:var(--bar);padding:0 10px;gap:4px}
+  #log,#announce{grid-area:3 / 1 / 4 / -1;margin:0;min-height:0;width:100%}
+  #log{padding:0 10px;min-height:var(--key)}
+  #log:empty{height:calc(var(--key) + 6px)}
+  .logRow{min-height:calc(var(--key) + 2px);grid-template-columns:1fr 11% 1fr}
+  .logRow+.logRow{display:none}
+  .logRow small{font-size:clamp(10px,2.7vmin,14px)}
+  .choice{font-size:clamp(14px,4vmin,19px);gap:4px}
+  .choice b.hit{font-size:1.14em}
+  body[data-game=quick] #result{min-height:0}
+  #prizes{padding:10px 14px}
+  .rewardLine{font-size:var(--bar);margin-bottom:7px}
+  #prizes p{margin-top:6px;font-size:clamp(14px,3.8vmin,19px)}
+  #againStatus,#nextStatus{margin:10px 0 0;font-size:var(--bar)}
+  #againStatus:empty,#nextStatus:empty{display:none}
+  #announce h2{font-size:clamp(21px,5.9vmin,29px);line-height:1.3;text-align:center}
+  #announce p{font-size:clamp(16px,4.6vmin,22px);margin-top:4px}
+  #post{grid-area:4 / 1 / 5 / -1;width:100%;min-height:0}
+  #post .pair{margin-top:12px}
+
+  /* Each HP gauge sits directly on its own console. */
+  .careBattle>.twin{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);
+    gap:var(--link);--face:clamp(12px,3.6vmin,22px);--inset:clamp(20px,5.6vmin,40px);
+  }
+  .gauge{position:absolute;inset:clamp(8px,2.5vmin,14px) var(--inset) auto;z-index:2;margin:0;color:#441c18}
+  .ocean .gauge{color:#0b274e}
+  .gauge>div{font-size:clamp(16px,4.9vmin,23px);line-height:1.27;margin:0 0 4px;gap:9px;letter-spacing:.03em}
+  .gauge b,.ocean .gauge b{
+    display:inline-flex;align-items:center;justify-content:center;height:1.9em;min-width:3.6em;
+    font:clamp(10px,2.9vmin,15px) var(--pixel);background:#351c2f;color:#ffe2a1;
+    border-radius:5px;padding:2px .5em 0;
+  }
+  .ocean .gauge b{background:#152147;color:#aaeaff}
+  .gauge em{font-size:clamp(16px,4.7vmin,23px)}
+  .gauge .careMeter{box-shadow:0 0 0 2px #251632,0 3px 0 #fff6;height:clamp(7px,2.2vmin,13px)}
+  .ocean .gauge i{margin-left:0}
+  .twin .device{min-height:0;animation-name:joinPhones;--slideX:var(--travel);--slideY:0px}
+  .twin #device0{--travel:-7px}
+  .twin #device1{--travel:7px}
+  @keyframes joinPhones{0%,30%{transform:translate(var(--slideX),var(--slideY))}90%{transform:translate(0)}95%{transform:translate(calc(var(--slideX)*.15),calc(var(--slideY)*.15))}}
+  .twin .device .outerShell{
+    display:flex;flex-direction:column;width:100%;height:100%;border-width:3px;
+    padding:clamp(44px,12.7vmin,65px) var(--face) clamp(7px,2.3vmin,13px);
+    border-radius:clamp(24px,7vmin,42px);
+    box-shadow:inset 0 2px #fff5,inset 0 -4px #0001,inset 3px 0 #fff2,inset -3px 0 #0001,0 0 0 2px #090717,0 5px 0 var(--rim),0 8px 0 1px #070415;
+  }
+  .twin .outerShell:before,.twin .outerShell:after,.twin .hardware .stripes,.twin .hardware span:last-child{display:none}
+  .twin .screw{width:clamp(6px,2vmin,10px)}
+  .twin .tl,.twin .bl{left:2%}
+  .twin .tr,.twin .br{right:2%}
+  .twin .hardware{position:absolute;top:clamp(13px,4.5vmin,26px);left:1.7%;font-size:0;margin:0}
+  .twin .tl{display:none}
+  .twin .hardware .powerLed{width:clamp(8px,2.6vmin,13px);height:auto;aspect-ratio:1}
+  .twin .glass{min-height:0;flex:1;padding:clamp(7px,2.1vmin,12px);border-radius:clamp(12px,4vmin,22px)}
+  .twin .display{height:100%;border-radius:clamp(6px,2vmin,12px)}
+  .twin .display canvas{height:100%}
+  .twin .display:after{background:linear-gradient(120deg,#fff2,transparent 46%),repeating-linear-gradient(#2c371514 0 1px,transparent 1px 3px)}
+  .twin .keyPad{height:clamp(12px,4.4vmin,24px);margin-top:clamp(6px,2vmin,11px);gap:3cqw}
+  .twin .pressDot{width:12%;height:92%;box-shadow:inset 0 2px #fff3,0 0 0 1.5px #180e19,0 3px 0 1px #180e19}
+  .twin .grate{height:90%;width:15%}
+  .twin .joint,.joint{top:50%;left:50%;transform:translate(-50%,-50%);width:calc(var(--link) + 34px);height:clamp(65px,22vmin,115px);padding:5px 0;gap:9%;border-width:2px}
+
+  /* The quick arena uses two independently framed landscape screens. */
+  .quickShell{width:calc(50% - var(--link)/2);height:100%;border-width:3px;border-radius:clamp(18px,6vmin,32px)}
+  .quickShell i{inset:7% 3.6% 10%;padding:clamp(5px,1.7vmin,10px);border-radius:clamp(9px,3.1vmin,16px)}
+  .quickShell i:before{border-radius:clamp(4px,1.6vmin,10px)}
+  .quickShell:after{height:4%;width:27%;left:36.5%}
+  .quickShell:before,body[data-game=quick][data-page=fight] .quickShell:before{
+    width:clamp(6px,2.4vmin,10px);height:auto;aspect-ratio:1;top:3.5%;transform:translateY(-50%);
+    box-shadow:inset 0 1px #ffc989,0 0 0 1px #4a2333;
+  }
+  body[data-game=quick][data-page=fight] .quickShell:before{box-shadow:0 0 7px 2px #acff76,inset 0 1px #ffffa6}
+  #sky~#versus,#sky~#round,#sky~#banner{top:50%;left:50%;translate:-50% -50%;bottom:auto}
+  #sky~#versus{width:clamp(48px,16vmin,79px)}
+  #sky~#round{color:var(--gold);font-size:clamp(10px,3vmin,15px);border:2px solid #655378;background:#19122c;z-index:3}
+  #sky~#banner{font-size:clamp(30px,10vmin,50px);pointer-events:none}
+  #sky~.hud{top:13%;left:5%;width:37%}
+  #sky~.hud.enemy{right:5%;left:auto}
+  #sky~.hud .hudHead{gap:5px}
+  #sky~.hud .hudHead>span{font-size:clamp(15px,4.3vmin,21px)}
+  #sky~.hud .hudHead>strong{font-size:clamp(10px,2.8vmin,14px);height:clamp(23px,6.7vmin,32px)}
+  #sky~.hud .hudHead>small{font-size:clamp(12px,3.7vmin,18px)}
+  .hudBottom{font-size:clamp(13px,3.8vmin,19px)}
+  .hudBottom i{height:7px;width:clamp(10px,3.4vmin,19px)}
+  .life{height:clamp(10px,3.4vmin,16px)}
+  /* One status line leaves the view below it free for attacks. */
+  body:not([data-page=home]) #sky~.hud{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;white-space:nowrap;
+    --block:#18122eed;--readout:clamp(12px,3.75vmin,17px);
+  }
+  body:not([data-page=home]) #sky~.hud.enemy{grid-template-columns:auto minmax(0,1fr)}
+  body:not([data-page=home]) #sky~.hud .hudHead{grid-area:1 / 1;background:var(--block);padding:0 5px 0 0;border-radius:7px 0 0;border:none;box-shadow:none}
+  body:not([data-page=home]) #sky~.hud.enemy .hudHead{grid-column:2;padding:0 0 0 5px;border-radius:0 7px 0 0}
+  body:not([data-page=home]) #sky~.hud .hudBottom{grid-area:1 / 2;background:var(--block);padding:0 5px;border-radius:0 7px 0 0;font-size:var(--readout)}
+  body:not([data-page=home]) #sky~.hud.enemy .hudBottom{grid-column:1;border-radius:7px 0 0}
+  body:not([data-page=home]) #sky~.hud .life{grid-area:2 / 1 / 3 / -1}
+  #sky~.hud .hudHead{white-space:nowrap}
+  .fighter .float{font-size:clamp(20px,6.9vmin,35px);bottom:52%}
+  #sky~.fighter{z-index:2}
+  .fighter.out .sprite{transform:translateY(2%) rotate(-10deg)}
+  .fighter .sprite{aspect-ratio:1}
+  .bezel #sky~.fighter,body[data-game=quick]:not([data-page=home]) #sky~.fighter{
+    width:min(23cqw,57cqh);bottom:16%;left:calc(25% - var(--link)/4);
+  }
+  .bezel #sky~.fighter.enemy,body[data-game=quick]:not([data-page=home]) #sky~.fighter.enemy{left:calc(75% + var(--link)/4)}
+}
+
+/* Portrait phones. Player one is above the contacts, the rival below. */
+@media (orientation:portrait) and (max-width:840px) {
+  body{--link:clamp(24px,6.5vw,36px)}
+  body[data-game] main{max-width:680px}
+  body[data-game=quick] main{min-height:535px}
+  body[data-game=care]:is([data-page=fight],[data-page=result]) main{min-height:525px}
+  header{flex-wrap:wrap;row-gap:var(--space)}
+  header #modes{order:4;width:100%;padding:3px}
+  #modes button{flex:1}
+  header .logo{font-size:clamp(20px,5.8vw,31px)}
+  header .logo small{font-size:clamp(6px,1.53vw,8px)}
+  header h1 img{width:clamp(28px,8.5vw,46px)}
+  .tools .tool{flex:none}
+  body:is([data-page=fight],[data-page=result]) #lcd span{display:inline}
+  body:is([data-page=fight],[data-page=result]) header .tools #lcd{padding:0 8px;font-size:15px}
+
+  body[data-page=nursery] main{max-width:552px}
+  body[data-page=nursery] header{margin-bottom:var(--space)}
+  .careHome{display:flex;flex-direction:column;gap:clamp(19px,5.7vw,31px)}
+  .cabinet{max-width:min(95%,52dvh);margin-right:2%}
+  #careInfo{width:100%;padding:0}
+  .careHint{line-height:1.45}
+  .numbers span{flex-direction:row;justify-content:center;gap:5px}
+  .gen,.personal{font-size:clamp(14px,3.9vw,18px)}
+  .petName h2{font-size:clamp(25px,6.8vw,35px)}
+
+  .careBattle>.twin{
+    grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr));
+  }
+  .twin .device{--slideX:0px;--slideY:var(--travel)}
+  .twin .joint,.joint{transform:translate(-50%,-50%) rotate(90deg)}
+  #sky{flex-direction:column}
+  .quickShell{width:100%;height:calc(50% - var(--link)/2)}
+  #sky~.hud{left:9%;top:6%;width:82%}
+  #sky~.hud.enemy{right:9%;top:calc(56% + var(--link)/2)}
+  .bezel #sky~.fighter,body[data-game=quick]:not([data-page=home]) #sky~.fighter{
+    left:46%;width:min(54cqw,28cqh);bottom:calc(57% + var(--link)/2);
+  }
+  .bezel #sky~.fighter.enemy,body[data-game=quick]:not([data-page=home]) #sky~.fighter.enemy{
+    left:54%;bottom:7%;
+  }
+  #sky~#round{padding:.55em .9em}
+  #home .strip{margin-bottom:clamp(7px,2.6vw,14px)}
+  #home .roster{gap:clamp(6px,2.3vw,13px)}
+  #home .card{
+    flex-direction:column;justify-content:space-evenly;height:clamp(75px,14dvh,155px);aspect-ratio:auto;
+  }
+  #home .card[data-id] .portrait{width:min(84%,7.6dvh);position:static;margin:1px 0 0}
+  #home .bio{width:100%;text-align:center;padding:0 5% 4px}
+  #home .bio strong{font-size:clamp(14px,17cqw,20px);justify-content:center}
+  #home .bio small{font-size:clamp(12px,14cqw,17px);margin:1px 0 4px}
+  #caption{display:none}
+  #home .tick{width:20px;height:20px}
+  #home .tick .icon{width:14px}
+  #home .card .meter{height:4px}
+  .logRow .choice .icon{width:1em}
+  #speed span{display:none}
+  #speed b{font-size:17px}
+  body[data-page=home] #sky~.hud .hudHead{gap:3px;padding:0}
+  body[data-page=home] #sky~.hud .hudHead small{padding:0 4px}
+  body[data-page=home] #sky~.hud .hudHead>strong{padding:2px 4px 0}
+  body[data-page=home] #sky~.hud .hudHead>span{font-size:clamp(14px,4.05vw,20px)}
+  body[data-page=home] #sky~.hud .hudHead>small{font-size:clamp(11px,3.25vw,17px)}
+  #log .logRow{grid-template-columns:1fr 15% 1fr}
+}
+@media (orientation:portrait) and (min-width:450px) and (max-width:840px) {
+  header .tools #lcd{padding:0 10px;font-size:16px}
+  #lcd span{display:inline}
+}
+@media (orientation:portrait) and (max-width:370px) {
+  header h1 img{display:none}
+  .tools #lcd span,body:is([data-page=fight],[data-page=result]) #lcd span{display:none}
+  body:is([data-page=fight],[data-page=result]) header .tools #lcd{padding:0}
+  .versusLine .slashes,.strip .slashes{display:none}
+  .tools .tool,header .tools #lcd{min-width:40px}
+  #speed{padding:0 6px;font-size:14px}
+  header .logo{font-size:clamp(18px,5.8vw,21px)}
+  .strip h2,.versusLine{font-size:16px}
+  .pair .cta,#post .pair .cta{font-size:16px}
+  #home .bio strong{font-size:13px}
+  .numbers span{font-size:13px}
+  .careTools .mini{padding:0 4px}
+  .plastic{font-size:14px}
+}
+@media (orientation:portrait) and (max-height:700px) {
+  body{--space:9px;--key:41px;--pad-top:max(6px,env(safe-area-inset-top))}
+  #home .card{height:clamp(74px,13.8dvh,97px)}
+  #home .card[data-id] .portrait{width:min(72%,7dvh)}
+  #home .bio .meter{display:none}
+  .careHome{gap:18px}
+  .cabinet{max-width:min(96%,45dvh)}
+  #careInfo .eggRoad{padding:3px 12px}
+  .careHint{font-size:14px;line-height:1.35;margin:6px 0}
+  .careTools{margin-top:10px}
+  .numbers{padding:5px 3px}
+  .twin .device .outerShell{padding-top:43px;padding-bottom:7px}
+  .twin .keyPad{height:10px;margin-top:5px}
+  .gauge>div{font-size:16px;line-height:1.18}
+  .gauge em{font-size:16px}
+  .gauge .careMeter{height:6px}
+  .gauge b,.ocean .gauge b{font-size:10px}
+  #announce h2{font-size:20px}
+  #announce p{font-size:15px;margin:1px 0 0}
+  #prizes{padding:7px 10px}
+  #prizes p{font-size:13px}
+  #againStatus,#nextStatus{margin:5px 0 0}
+}
+
+/* Landscape fills the width with both units. The controls take a single row. */
+@media (orientation:landscape) and (max-height:560px) {
+  body{--pad-top:max(6px,env(safe-area-inset-top));--gutter:clamp(12px,2vw,26px);--space:9px;--link:clamp(23px,4.2vw,54px)}
+  body[data-game] main{max-width:1180px}
+  body[data-game=quick] main,body[data-game=care]:is([data-page=fight],[data-page=result]) main{min-height:285px}
+  header{flex-wrap:nowrap;margin:0}
+  header .logo{font-size:clamp(19px,3.15vw,30px)}
+  header .logo small{display:none}
+  header h1 img{width:clamp(30px,4.5vw,44px)}
+  #modes{width:auto;order:0;padding:3px}
+  #modes button{flex:auto;padding:0 clamp(9px,1.4vw,18px)}
+  .careHome{display:grid;grid-template-columns:1fr 1.1fr;gap:3vw}
+  .cabinet{max-width:min(96%,88dvh);justify-self:center}
+  body[data-page=nursery] header{margin-bottom:8px}
+  .gen{font-size:13px}
+  .petName{margin:0 0 5px}
+  .careTools{margin-top:9px}
+  .careHint,.personal,.personal span,.trackHead,.trackHead b{font-size:clamp(14px,3.7vh,17px)}
+  .numbers span{font-size:14px;gap:4px}
+  .numbers{padding:6px 3px}
+  .eggRoad{padding:4px 12px}
+  .plastic{font-size:clamp(14px,3.9vh,19px)}
+  #home{display:grid;grid-template-columns:auto 1fr auto;gap:1.5vw;align-items:center}
+  #home .strip,#home .pair{margin:0}
+  #home .strip h2,#home .strip .rule,#home .feedLabel,#home #caption{display:none}
+  #home #raise{padding:0 6px;height:clamp(50px,16dvh,80px);flex-direction:column;gap:0}
+  #home #raise .icon:last-child{display:none}
+  #home .roster{grid-template-columns:repeat(4,minmax(0,1fr));gap:1vw}
+  #home .card{height:clamp(50px,16dvh,80px);flex-direction:row;aspect-ratio:auto;justify-content:space-evenly;border-radius:10px}
+  #home .card[data-id] .portrait{position:static;width:45%;margin:0 0 0 -3px}
+  #home .bio{width:auto;padding:0 3px 0 0}
+  #home .bio strong{font-size:clamp(13px,1.7vw,18px)}
+  #home .bio small{font-size:clamp(12px,1.6vw,16px);margin:2px 0 0}
+  #home .bio .icon,#home .tick,#home .bio .meter{display:none}
+  #home .pair{gap:1vw}
+  #home .cta{height:clamp(50px,16dvh,80px);width:15vw;font-size:clamp(16px,2.15vw,24px)}
+  .twin .device .outerShell{padding-top:clamp(43px,12vmin,60px)}
+  .gauge>div{line-height:1.15}
+  .gauge .careMeter{height:clamp(6px,1.9vmin,10px)}
+  .ocean .gauge i{margin-left:auto}
+  #announce{display:flex;align-items:center;justify-content:center;gap:1.5vw;min-height:var(--key)}
+  #announce p{margin:0}
+  #log{padding:0 4vw}
+  #log .choice{font-size:clamp(17px,2.4vw,23px);gap:12px}
+  #log .choice b{font-size:1em}
+  #log .logRow{grid-template-columns:1fr 20% 1fr}
+  body[data-page=result] #announce{grid-area:3 / 1;flex-direction:column;gap:2px}
+  body[data-game=care][data-page=result] header{justify-self:end}
+  #post{grid-area:3 / 2}
+  #post .pair,#result .pair{margin:0}
+  #post .pair .cta,#result .pair .cta{width:20vw}
+  #result{display:grid;grid-template-columns:1fr auto;column-gap:15px;align-items:center}
+  #prizes{padding:3px 12px}
+  .rewardLine{margin-bottom:3px}
+  #prizes .meter{height:5px}
+  #prizes p{margin-top:2px;font-size:14px}
+  #againStatus{grid-column:1/-1}
+  #againStatus,#nextStatus{margin:3px 0 0}
+  #sky~#round{padding:.65em .45em}
+}
+@media (orientation:landscape) and (max-height:560px) and (max-width:720px) {
+  header h1 img,#modes button .icon,#home .cta .icon{display:none}
+  #sky~.hud .hudHead>span{font-size:14px}
+  #sky~.hud .hudHead>strong{min-width:0;padding:2px 4px 0;font-size:9px}
+  #sky~.hud .hudHead>small{font-size:11px}
+  #sky~.hud .hudBottom{gap:3px}
+  #sky~.hud .hudBottom i{width:7px}
+  #home .card[data-id] .portrait{width:42%;max-width:6vw}
+  #home .bio strong{font-size:12px;letter-spacing:0}
+  #home .cta{font-size:15px}
+  .pair .cta,#post .pair .cta{font-size:16px}
+  .numbers .icon{display:none}
+  .careTools .mini{font-size:14px}
+  .plastic .icon{display:none}
+  #announce h2{font-size:18px}
+  #announce p{font-size:14px}
+  .careHome{grid-template-columns:minmax(0,1fr) minmax(0,1.16fr)}
+  .careHome #careInfo{padding:0}
+  .gen{font-size:12px}
+  .petName h2{font-size:18px}
+  .petName{margin:0 0 3px}
+  .path{padding-top:3px;gap:2px}
+  .trackHead,.trackHead b,.careHint,.personal,.personal span{font-size:13px}
+  .careHint{line-height:1.3;margin:4px 0}
+  .personal{margin-top:5px}
+  .careTools{margin-top:6px}
+  .numbers{padding:4px 3px}
+  .numbers b{font-size:15px}
+  .careTools .mini{padding:0 4px}
+  .careHome .careMeter{height:6px}
+}
+@media (orientation:landscape) and (max-height:355px) {
+  body{--key:40px;--space:7px}
+  .twin .keyPad{display:none}
+  .twin .device .outerShell{padding-bottom:10px}
+  .twin .glass{padding:6px}
+  #home .card,#home .cta,#home #raise{height:46px}
+  #log .logRow{min-height:36px}
+  #log,#log:empty{min-height:40px;height:40px}
+  #post .pair .cta,#result .pair .cta{height:44px}
+  #prizes p,.rewardLine{font-size:13px}
+}
+
+/* Shallow menu previews keep the picture and stats side by side. */
+@media (orientation:portrait) and (max-width:840px) {
+  body[data-page=home] #sky~.fighter{left:30%;bottom:calc(57% + var(--link)/2);width:min(40cqw,30cqh)}
+  body[data-page=home] #sky~.fighter.enemy{left:70%;bottom:7%}
+  body[data-page=home] #sky~.hud{left:auto;right:9%;width:41%;top:12%}
+  body[data-page=home] #sky~.hud.enemy{right:auto;left:9%;top:calc(62% + var(--link)/2)}
+}

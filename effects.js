@@ -1,5 +1,5 @@
 import {species} from './engine.js?v=2';
-import {signature,renderMove,motion} from './moves.js';
+import {signature,renderMove,motion} from './moves.js?v=2.1';
 const specialFX=['flame','frost','stone','bolt'];
 const canvas = document.getElementById('bursts');
 const ctx = canvas.getContext('2d');
@@ -9,7 +9,10 @@ const sparks=[];
 let sound, muted=true;
 let projectiles=[];
 let last=0;
-const pos=i=>i===0?.24:.76;
+export const stacked=matchMedia('(orientation: portrait) and (max-width: 840px)');
+// Measure the anchors in stage space. CSS moves the two fighters when the
+// phone turns. offset* deliberately excludes the transient lunge animations.
+const anchors=[];
 const palettes = [['#ff424b','#ffb107','#fff680'],['#54a5fc','#67f7ff','#edffff'],['#4edf81','#a9f154','#ffff96'],['#aa56ff','#ee7eff','#fff450']];
 
 export function audio(enable) {
@@ -38,18 +41,24 @@ export function chime(win=true) {
   (win?[523,659,784,1047]:[392,330,262]).forEach((v,i)=>tone(v,v,.22,i*.1,'triangle',.13));
 }
 
-new ResizeObserver(()=>{
+const resize=new ResizeObserver(()=>{
   if(!canvas.clientWidth) return;
   canvas.width=Math.min(620,Math.round(canvas.clientWidth*.64));
   canvas.height=Math.round(canvas.width*canvas.clientHeight/canvas.clientWidth);
-}).observe(canvas);
+  const k=canvas.width/canvas.clientWidth;
+  targets.forEach((el,i)=>{
+    anchors[i]={x:el.offsetLeft*k,y:(el.offsetTop+el.offsetHeight*.5)*k,size:el.offsetWidth*k};
+  });
+  sparks.length=0;
+});
+[canvas,...targets].forEach(el=>resize.observe(el));
 function rect(x,y,w,h,color) {
   ctx.fillStyle=color;
   ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));
 }
 function frame(time) {
   requestAnimationFrame(frame);
-  if (document.body.dataset.game==='care'||time-last<28) return;
+  if (document.body.dataset.game==='care'||!anchors.length||time-last<28) return;
   const dt=Math.min(50,time-last)/1000;
   last=time;
   const w=canvas.width,h=canvas.height;
@@ -64,37 +73,44 @@ function frame(time) {
   for (const b of projectiles) {
     const p=Math.min(1,(time-b.start)/b.duration);
     if(p<0) continue;
-    const d=b.side?-1:1;
-    const y=h*(.61-.12*Math.sin(p*Math.PI)+(b.miss?-.27*p:0));
-    const x=w*(pos(b.side)+d*(.11+.38*p));
-    if (b.fx) {
-      renderMove(ctx,b.fx,p,b.hit?w*pos(b.side):w*(pos(b.side)+d*.09),b.hit?w*pos(b.side):w*pos(1-b.side),b.hit?h*.59:y,d,false,b.hit,h/76);
+    const src=anchors[b.side],dest=anchors[1-b.side];
+    const dx=dest.x-src.x,dy=dest.y-src.y,dist=Math.hypot(dx,dy);
+    const size=src.size;
+    if (b.hit) {
+      renderMove(ctx,b.fx,p,src.x,src.x,src.y,b.side?-1:1,false,true,size/36);
       continue;
     }
-    const r=h*.077;
-    if(b.fast) {
-      for(let j=-1;j<=1;j++) {
-        const len=w*(.086-Math.abs(j)*.03);
-        rect(x-(d===1?len:0),y+j*r*.47,len,2,b.palette[2]);
-        rect(x-(d===1?len:0),y+j*r*.47+2,len*.7,2,b.palette[0]);
-      }
-      continue;
-    }
-    if(b.shield){
+    ctx.save();
+    ctx.translate(src.x,src.y);
+    ctx.rotate(Math.atan2(dy,dx));
+    const start=size*.32;
+    const x=start+(dist-start)*p;
+    const y=-size*(.32*Math.sin(p*Math.PI)+(b.miss?.89*p:0));
+    const r=size*.18;
+    if(b.fx){
+      renderMove(ctx,b.fx,p,start,dist,y,1,false,false,size/42);
+    } else if(b.shield){
       ctx.beginPath();ctx.strokeStyle='#bdfeff';ctx.lineWidth=4;
-      ctx.arc(w*(pos(b.side)+d*.055),h*.61,h*.21,b.side?2.1:-1.04,b.side?4.18:1.04);
+      ctx.arc(0,0,size*.56,-1.05,1.05);
       ctx.stroke();
-      continue;
+    } else if(b.fast) {
+      for(let j=-1;j<=1;j++) {
+        const len=size*(.6-Math.abs(j)*.21);
+        rect(x-len,y+j*r*.47,len,2,b.palette[2]);
+        rect(x-len,y+j*r*.47+2,len*.7,2,b.palette[0]);
+      }
+    } else {
+      for(let i=0;i<6;i++) {
+        const l=r*(1-i/7);
+        rect(x-r*i*.55-l*.5,y-l*.48+Math.sin(i*2+p*20)*l*.34,l,l,b.palette[i%2]);
+      }
+      for(let i=0;i<3;i++) {
+        const n=r*(1-i*.29);
+        rect(x-n,y-n*.56,n*2,n*1.12,b.palette[i]);
+        rect(x-n*.56,y-n,n*1.12,n*2,b.palette[i]);
+      }
     }
-    for(let i=0;i<6;i++) {
-      const l=r*(1-i/7);
-      rect(x-d*r*i*.55-l*.5,y-l*.48+Math.sin(i*2+p*20)*l*.34,l,l,b.palette[i%2]);
-    }
-    for(let i=0;i<3;i++) {
-      const n=r*(1-i*.29);
-      rect(x-n,y-n*.56,n*2,n*1.12,b.palette[i]);
-      rect(x-n*.56,y-n,n*1.12,n*2,b.palette[i]);
-    }
+    ctx.restore();
   }
   projectiles=projectiles.filter(p=>time<p.start+p.duration);
   for (let i=sparks.length-1;i>=0;i--) {
@@ -107,10 +123,11 @@ function frame(time) {
 requestAnimationFrame(frame);
 
 export function burst(i,id,celebrate=false) {
-  const w=canvas.width,h=canvas.height;
+  if(!anchors[i])return;
+  const {x,y,size}=anchors[i],h=size*2.6;
   for (let j=0;j<(lowMotion?4:celebrate?56:24);j++){
     const angle=Math.random()*Math.PI*2,speed=h*(.26+Math.random()*.77);
-    sparks.push({x:w*pos(i),y:h*(celebrate?.47:.58),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-h*(celebrate?.95:.33),
+    sparks.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-h*(celebrate?.95:.33),
       life:.21+Math.random()*(celebrate?.76:.34),color:palettes[id][j%3],size:1+Math.random()*3});
   }
 }
@@ -131,7 +148,7 @@ export function windup(turn,speed) {
     else if(move===1) tone(60,195,.41/speed,.04,'sawtooth',.045);
     else tone(1050,280,.13/speed,.16,'triangle',.13);
     if(!lowMotion) {
-      el.animate(motion(fx||['quick','heavy','guard'][move],d),{easing:'ease-in-out',duration:(move===0?590:920)/speed});
+      el.animate(motion(fx||['quick','heavy','guard'][move],d,stacked.matches),{easing:'ease-in-out',duration:(move===0?590:920)/speed});
     }
     if (move===3) burst(i,turn.after[i].id);
     const launch=[345,255,45,80][move];
@@ -155,7 +172,8 @@ export function impact(turn,speed) {
     if (lost) {
       burst(i,turn.after[1-i].id);
       const d=i?1:-1;
-      if(!lowMotion) el.animate([{filter:'brightness(3)'},{transform:'translate('+d*14+'%,-7%)',filter:'brightness(1.7)',offset:.3},{transform:'translate(0)',filter:'brightness(1)'}],{duration:375/speed});
+      const recoil=stacked.matches?'translate(0,'+d*9+'%)':'translate('+d*14+'%,-7%)';
+      if(!lowMotion) el.animate([{filter:'brightness(3)'},{transform:recoil,filter:'brightness(1.7)',offset:.3},{transform:'translate(0)',filter:'brightness(1)'}],{duration:375/speed});
       floating(i,'−'+lost,lost>=30?'#ffde52':'#fff6e5',790/speed);
     } else if (turn.miss[i]) floating(i,'失手','#ffb7bc',790/speed);
     else if (turn.moves[i]===2) floating(i,turn.dmg[i]?'反擊':'格擋','#99f3ff',790/speed);

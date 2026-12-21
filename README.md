@@ -21,7 +21,9 @@
 2. 另一人掃描房間 QR Code、點邀請連結，或在連線對戰輸入 6 位數房間碼。
 3. 點「加入對戰」即自動開打。養育模式派出正在培育的怪獸，快速模式可任選 4 隻。兩人都按「再戰一場」可繼續對打。
 
-每個人自己的怪獸都在左邊。連線使用 [PeerJS Cloud](https://peerjs.com/server/cloud) 配對與 WebRTC 資料通道。需要能使用 WebRTC 的瀏覽器和網路。遇到配對服務中斷、防火牆或特定行動網路連不上的情形，可切換網路並重開房間。房間限兩人，僅將房間碼傳給要一起玩的朋友。
+手機直放時，自己的橘色掌機在上面，對手的藍色掌機在下面。橫放時，自己的掌機在左側。開打後自動放大，中途轉動手機也能繼續對戰。支援全螢幕的手機瀏覽器可點上方四角圖示切換。
+
+連線使用 [PeerJS Cloud](https://peerjs.com/server/cloud) 配對與 WebRTC 資料通道。需要能使用 WebRTC 的瀏覽器和網路。遇到配對服務中斷、防火牆或特定行動網路連不上的情形，可切換網路並重開房間。房間限兩人，僅將房間碼傳給要一起玩的朋友。
 
 ## 快速模式
 
@@ -48,6 +50,20 @@
 
 連線雙方各自提交隨機值的摘要，再交換原值，共同產生種子並演算相同戰局。角色狀態來自本機，適合朋友間休閒遊玩。
 
+## 開發接手
+
+從 `kanoan7643/beast-blitz` 的 `main` 開新分支，改好後可用 Pull Request 檢查差異與測試結果。合併回 `main` 會更新 [GitHub Pages](https://kanoan7643.github.io/beast-blitz/)。遊戲不需要原開發電腦持續開機。
+
+| 要調整的部分 | 主要檔案 |
+| --- | --- |
+| 手機排版、螢幕旋轉及雙機接點 | `mobile.css`、`care.css`、`index.html` |
+| 快速模式、戰鬥與攻擊特效 | `game.js`、`engine.js`、`effects.js` |
+| 養育、進化與存檔相容 | `care.js`、`care-engine.js`、`care-save.js` |
+| 液晶像素圖、必殺技及音效 | `lcd-art.js`、`moves.js` |
+| 房間、邀請與雙人配對 | `lobby.js`、`network.js` |
+
+兩種模式都自動出招。屬性相剋只影響戰鬥結果，畫面不提示哪方有利。更新時留意舊存檔相容性，修改已有版本參數的前端檔案時一併更新對應的載入網址。
+
 ## 本機開發
 
 靜態網頁，直接發布專案根目錄。第三方前端程式和字型已放入 vendor，授權見 [NOTICES](vendor/NOTICES.txt)。
@@ -66,6 +82,7 @@ npm start
 | `npm run vendor` | 重新整理前端程式、字型與授權檔 |
 | `npm run test:browser` | 自動開兩個獨立瀏覽器情境，實際透過配對服務驗證邀請、血量、勝負、再戰及手機畫面 |
 | `npm run test:care` | 驗證舊存檔、匯出與還原、孵化、進化、世代切換及養育連線 |
+| `node tests/rotate.mjs` | 驗證手機全螢幕、對戰中旋轉、按鈕位置，以及每場只結算一次 |
 | `node tests/types.js` | 驗證兩種模式的相剋對戰和逆轉機會 |
 
 瀏覽器測試需要網路和 Chromium。Windows 會優先尋找 Chrome 或 Edge，其他環境可執行 `npx playwright install chromium` 或設定 CHROME_PATH。設定 GAME_URL 可改測已部署的網站，網址要包含結尾斜線。

@@ -11,8 +11,9 @@
   <link rel="preload" as="image" href="assets/rookie.webp">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="panels.css">
-  <link rel="stylesheet" href="care.css?v=2">
-  <script type="module" src="game.js?v=2.0.1"></script>
+  <link rel="stylesheet" href="care.css?v=2.1">
+  <link rel="stylesheet" href="mobile.css?v=2.1">
+  <script type="module" src="game.js?v=2.1"></script>
 </head>
 <body data-game="care">
   <div id="stars" aria-hidden="true"></div>
@@ -24,8 +25,14 @@
         <button id="quickMode" aria-pressed="false"><i data-icon="bolt"></i>快速模式</button>
       </nav>
       <div class="tools">
-        <button id="lcd" class="tool" aria-pressed="false" aria-label="液晶模式"><i data-icon="lcd"></i>液晶</button>
+        <button id="lcd" class="tool" aria-pressed="false" aria-label="液晶模式"><i data-icon="lcd"></i><span>液晶</span></button>
         <button id="sound" class="tool" aria-pressed="true" aria-label="音效"></button>
+        <button id="expand" class="tool" aria-pressed="false" aria-label="全螢幕" hidden>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/>
+            <path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/>
+          </svg>
+        </button>
         <button id="help" class="tool" aria-label="玩法說明"><i data-icon="help"></i></button>
       </div>
     </header>
@@ -75,7 +82,7 @@
       <div class="strip">
         <h2><span class="slashes"></span><span id="mode"></span></h2>
         <span class="rule"></span>
-        <button id="speed" class="mini">1× 速度</button>
+        <button id="speed" class="mini" aria-label="切換對戰速度"><b>1×</b><span>速度</span></button>
         <span id="live" hidden>已連線</span>
       </div>
       <div id="log" aria-live="polite"></div>

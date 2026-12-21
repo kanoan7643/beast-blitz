@@ -19,7 +19,13 @@ async function quickScreen(page) {
   assert.equal(await page.locator('.quickShell:visible').count(),2);
   assert(await page.isVisible('.quickPlug'));
   const [left,plug,right]=await Promise.all(['.quickShell.mango','.quickPlug','.quickShell.ocean'].map(s=>page.locator(s).boundingBox()));
-  assert(left.x+left.width<right.x && plug.x<left.x+left.width && plug.x+plug.width>right.x);
+  const {width,height}=page.viewportSize();
+  if(width<=840 && width<=height){
+    assert(left.width>width*.75 && left.y+left.height<right.y);
+    assert(plug.y<left.y+left.height && plug.y+plug.height>right.y);
+  } else {
+    assert(left.x+left.width<right.x && plug.x<left.x+left.width && plug.x+plug.width>right.x);
+  }
 }
 async function fightResult(page) {
   await page.waitForSelector('#result:visible');
@@ -97,7 +103,7 @@ async function duel(){
   await screenshot(a,'result');
   await a.tap('#again');await b.waitForFunction(()=>document.getElementById('againStatus').textContent.includes('朋友已準備'));
   await b.tap('#again');
-  await Promise.all([a,b].map(p=>p.waitForSelector('#fight:visible')));
+  await Promise.all([a,b].map(p=>p.waitForSelector('#fight .strip:visible')));
   await compare(a,b);
   assert.equal((await save(a)).total,2);
   assert.equal((await save(b)).total,2);
@@ -108,7 +114,7 @@ async function duel(){
   await a.tap('#online');await a.tap('#create');await a.waitForSelector('.roomCode');
   const newCode=await a.textContent('.roomCode');
   await b.tap('#online');await b.fill('#code',newCode);await b.tap('#join');
-  await a.waitForSelector('#fight:visible');await b.waitForSelector('#fight:visible');
+  await a.waitForSelector('#fight .strip:visible');await b.waitForSelector('#fight .strip:visible');
   await compare(a,b);
   console.log('PASS: numeric room code');
   await a.close();await b.close();

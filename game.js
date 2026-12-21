@@ -1,8 +1,8 @@
 import {species,actions,level,maxHP,form,STEP,CAP,simulate,blankSave,readSave,grow} from './engine.js?v=2';
 import {sprite,icon,drawAll,atlas} from './art.js?v=2';
-import {audio,tone,chime,windup,impact,burst,floating} from './effects.js?v=2';
+import {audio,tone,chime,windup,impact,burst,floating} from './effects.js?v=2.1';
 import {openLobby} from './lobby.js?v=2';
-import {createNursery} from './care.js';
+import {createNursery} from './care.js?v=2.1';
 
 const $ = id=>document.getElementById(id);
 const show = (id,on=true)=>$(id).toggleAttribute('hidden',!on);
@@ -68,6 +68,22 @@ function settings(){
   $('sound').title=save.sound?'關閉音效':'開啟音效';
   $('lcd').title=lcd?'切換彩色螢幕':'切換懷舊液晶螢幕';
 }
+// The game also fits the visible viewport on phones without the Fullscreen API.
+const expand=$('expand');
+function displayMode() {
+  const active=!!document.fullscreenElement;
+  expand.hidden=!document.fullscreenEnabled;
+  expand.setAttribute('aria-pressed',active);
+  expand.title=expand.ariaLabel=active?'退出全螢幕':'全螢幕';
+}
+expand.onclick=async()=>{
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {notice('瀏覽器無法切換全螢幕，遊戲會自動配合畫面大小。')}
+};
+document.addEventListener('fullscreenchange',displayMode);
+displayMode();
 $('lcd').onclick=()=>{
   if(caring){nursery.toggleLCD();settings();return}
   save.lcd=!save.lcd;persist();settings();drawAll($('stage'),save.lcd);
@@ -98,6 +114,7 @@ function changeState(next) {
   $('help').disabled=state==='fight';
   lockModes(state==='fight');
   document.body.dataset.page=next;
+  window.scrollTo(0,0);
 }
 
 function hud(i,f,full=false) {
@@ -254,7 +271,8 @@ async function fight(fighters,seed,side) {
 }
 $('speed').onclick=()=>{
   speed=speed===1?2:1;
-  $('speed').textContent=speed+'× 速度';
+  $('speed').querySelector('b').textContent=speed+'×';
+  $('speed').setAttribute('aria-label','對戰速度 '+speed+' 倍，點擊切換');
 };
 function solo() {
   if(state==='result') rival.id=[0,1,2,3].filter(i=>i!==save.selected)[rand()%3];

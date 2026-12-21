@@ -107,18 +107,18 @@ body[data-game=care] #lcd:before{content:"";display:none}
 .careBattle{max-width:960px;margin:auto}
 .versusLine{gap:14px;color:#f5efff;font-size:19px}
 .versusLine b{font-size:16px;color:var(--gold)}
-.battleGauges,.twin{display:grid;grid-template-columns:1fr 1fr;gap:6%;position:relative}
-.battleGauges{margin:20px 0 16px}
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:6%;position:relative;margin-top:20px}
+.gauge{margin-bottom:16px}
 .gauge>div{font-size:20px;gap:9px;margin-bottom:7px}
 .gauge b{font:13px var(--pixel);color:#ffc672}
-.gauge:last-child b{color:#7cdaff}
+.ocean .gauge b{color:#7cdaff}
 .gauge em{font:bold 18px monospace;margin-left:auto}
-.gauge:last-child i{margin-left:auto;background:linear-gradient(#a7e6ff,#49bbff)}
+.ocean .gauge i{margin-left:auto;background:linear-gradient(#a7e6ff,#49bbff)}
 .twin{isolation:isolate}
 .twin #device0{--travel:-7%}
 .twin #device1{--travel:7%}
 .twin .device{animation:dock .63s cubic-bezier(.7,0,.8,1)}
-.twin .joint{animation:engage .72s steps(3)}
+.twin .joint{animation:engage .72s steps(3);top:39%}
 @keyframes dock{0%,35%{transform:translateX(var(--travel))}90%{transform:translateX(0)}95%{transform:translateX(calc(var(--travel)*.1))}}
 @keyframes engage{0%,80%{filter:brightness(.5)}95%{filter:brightness(2)}}
 body[data-game=quick][data-page=fight] .quickShell:before{background:#98ff8a;box-shadow:0 0 7px 2px #adff6e,inset 0 1px #ffecb8,38.5cqw 0 #51404b}
@@ -204,7 +204,8 @@ body[data-game=quick]:not([data-page=home]) #sky~.fighter{width:14.6%}
   .nextEgg{margin-top:12px;font-size:14px}
   .versusLine{font-size:17px;gap:9px}
   .versusLine b{font-size:14px}
-  .battleGauges{margin:17px 0 12px}
+  .twin{margin-top:17px}
+  .gauge{margin-bottom:12px}
   .gauge>div{font-size:14px;gap:5px}
   .gauge em{font-size:12px}
   .gauge b{font-size:9px}
@@ -297,7 +298,8 @@ body[data-game=quick]:not([data-page=home]) #sky~.fighter{width:14.6%}
   .careTools{margin-top:7px}
   .careTools .mini{height:34px}
   .careBattle{max-width:120vh}
-  .battleGauges{margin:6px 0}
+  .twin{margin-top:6px}
+  .gauge{margin-bottom:6px}
   .gauge>div{font-size:13px}
   .versusLine,.gauge b{font-size:11px}
   #announce{margin-top:18px;min-height:auto}

@@ -164,11 +164,14 @@ export function signature(tone,fx,impact=false,pace=1) {
   });
   if(impact)tone(fx==='frost'?1230:152,fx==='frost'?740:36,.23/pace,0,'triangle',.11);
 }
-export function motion(fx,dir) {
+export function motion(fx,dir,vertical=false) {
   const paths={
     flame:[[-15,-2],[12,-7],[9,-4]],frost:[[-15,1],[44,-15],[18,0]],
     bolt:[[0,-25],[17,-28],[6,-6]],stone:[[0,-22],[8,-32],[5,3]],
     quick:[[-6,0],[53,-4],[18,-1]],heavy:[[-20,0],[25,-17],[31,0]],guard:[[-10,0],[-5,-4],[-3,0]]
   };
-  return [[0,0],...(paths[fx]||paths.quick),[0,0]].map(([x,y])=>({transform:'translate('+dir*x+'%,'+y+'%)'}));
+  return [[0,0],...(paths[fx]||paths.quick),[0,0]].map(([x,y])=>{
+    const dx=vertical?-y*.65:x,dy=vertical?dir*x*.45:y;
+    return {transform:'translate('+dir*dx+'%,'+dy+'%)'};
+  });
 }

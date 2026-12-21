@@ -1,8 +1,8 @@
 import {kinds,applyCare,duel,fighter,identity,health,line,stage,nextEgg,careProtocol,parseNest} from './care-engine.js';
 import {icon} from './art.js?v=2';
-import {mini,screen} from './lcd-art.js';
-import {tone,chime} from './effects.js?v=2';
-import {signature} from './moves.js';
+import {mini,screen} from './lcd-art.js?v=2.1';
+import {tone,chime,stacked} from './effects.js?v=2.1';
+import {signature} from './moves.js?v=2.1';
 import {openLobby} from './lobby.js?v=2';
 import {openSave} from './care-save.js';
 
@@ -15,9 +15,9 @@ const phase=p=>['孵化中','幼年期','成長期','完全體'][stage(p)];
 const name=p=>kinds[identity(p)]?.name||'神祕獸蛋';
 const meter=(n,max)=>`<span class="careMeter"><i style="width:${100*n/max}%"></i></span>`;
 
-function machine(i,keys) {
+function machine(i,keys,gauge='') {
   const side=i?'B':'A';
-  return `<div class="device ${i?'ocean':'mango'}" id="device${i}">
+  return `<div class="device ${i?'ocean':'mango'}" id="device${i}">${gauge}
     <div class="outerShell">
       <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
       <div class="hardware"><span class="powerLed"></span>BLITZ<span class="stripes"></span><span>${side} · 0${i+1}</span></div>
@@ -42,7 +42,7 @@ export function createNursery(ui) {
     lastFrame=now;
     anim.forEach((data,i)=>{
       const c=$('screen'+i);
-      if(c) screen(c,{...data,lcd:lcd()},now);
+      if(c) screen(c,{...data,lcd:lcd(),vertical:data.battle&&stacked.matches},now);
     });
   }
   requestAnimationFrame(frame);
@@ -225,10 +225,12 @@ export function createNursery(ui) {
     const order=arr=>[arr[side],arr[1-side]];
     const local=order(players),max=order(result.start);
     const names=local.map(f=>kinds[f.id].name);
+    const unit=i=>machine(i,null,`<div class="gauge"><div><b>${i?room?'2P':'CPU':'1P'}</b>${names[i]}<em id="health${i}">${max[i]} HP</em></div>${meter(max[i],max[i])}</div>`);
     root.className='careBattle';
+    document.body.dataset.page='fight';
+    window.scrollTo(0,0);
     root.innerHTML=`<div class="versusLine"><span class="slashes"></span>${room?'好友連線':'電腦對戰'}<span class="rule"></span><b id="hitCount">接點連線中</b></div>
-      <div class="battleGauges">${local.map((f,i)=>`<div class="gauge"><div><b>${i?room?'2P':'CPU':'1P'}</b>${names[i]}<em id="health${i}">${max[i]} HP</em></div>${meter(max[i],max[i])}</div>`).join('')}</div>
-      <div class="twin">${machine(0)}<div class="joint"><i></i><i></i><i></i><b></b></div>${machine(1)}</div>
+      <div class="twin">${unit(0)}<div class="joint"><i></i><i></i><i></i><b></b></div>${unit(1)}</div>
       <div id="announce" role="status" aria-live="polite"><h2>掌機對接中</h2><p>準備對戰…</p></div>
       <div id="post"></div>`;
     anim=local.map((f,i)=>({id:f.id,flip:!!i,battle:true}));
@@ -271,6 +273,7 @@ export function createNursery(ui) {
     const growth=change(s=>applyCare(s.pets[s.current],outcome));
     anim.forEach((s,i)=>{s.strike=null;s.ko=result.winner>=0 && (result.winner===side)!==(i===0);s.won=result.winner>=0&&!s.ko});
     mode='result';lock(false);
+    document.body.dataset.page='result';
     const evolved=growth?.changed;
     $('hitCount').textContent='共 '+result.strikes.length+' 擊';
     $('announce').innerHTML=`<h2>${outcome==='win'?'勝利！':outcome==='draw'?'平手！':'落敗了'}${evolved?'　進化成'+name(pet())+'！':''}</h2><p>${slot.status||('累積 '+pet().played+' 場　勝率 '+rate(pet()))}</p>`;
