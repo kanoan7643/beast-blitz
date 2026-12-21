@@ -1,4 +1,6 @@
-import {species} from './engine.js';
+import {species} from './engine.js?v=2';
+import {signature,renderMove,motion} from './moves.js';
+const specialFX=['flame','frost','stone','bolt'];
 const canvas = document.getElementById('bursts');
 const ctx = canvas.getContext('2d');
 const lowMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,6 +39,7 @@ export function chime(win=true) {
 }
 
 new ResizeObserver(()=>{
+  if(!canvas.clientWidth) return;
   canvas.width=Math.min(620,Math.round(canvas.clientWidth*.64));
   canvas.height=Math.round(canvas.width*canvas.clientHeight/canvas.clientWidth);
 }).observe(canvas);
@@ -46,7 +49,7 @@ function rect(x,y,w,h,color) {
 }
 function frame(time) {
   requestAnimationFrame(frame);
-  if (time-last<28) return;
+  if (document.body.dataset.game==='care'||time-last<28) return;
   const dt=Math.min(50,time-last)/1000;
   last=time;
   const w=canvas.width,h=canvas.height;
@@ -64,7 +67,19 @@ function frame(time) {
     const d=b.side?-1:1;
     const y=h*(.61-.12*Math.sin(p*Math.PI)+(b.miss?-.27*p:0));
     const x=w*(pos(b.side)+d*(.11+.38*p));
-    const r=h*(b.big?.101:.045);
+    if (b.fx) {
+      renderMove(ctx,b.fx,p,b.hit?w*pos(b.side):w*(pos(b.side)+d*.09),b.hit?w*pos(b.side):w*pos(1-b.side),b.hit?h*.59:y,d,false,b.hit,h/76);
+      continue;
+    }
+    const r=h*.077;
+    if(b.fast) {
+      for(let j=-1;j<=1;j++) {
+        const len=w*(.086-Math.abs(j)*.03);
+        rect(x-(d===1?len:0),y+j*r*.47,len,2,b.palette[2]);
+        rect(x-(d===1?len:0),y+j*r*.47+2,len*.7,2,b.palette[0]);
+      }
+      continue;
+    }
     if(b.shield){
       ctx.beginPath();ctx.strokeStyle='#bdfeff';ctx.lineWidth=4;
       ctx.arc(w*(pos(b.side)+d*.055),h*.61,h*.21,b.side?2.1:-1.04,b.side?4.18:1.04);
@@ -107,17 +122,21 @@ export function floating(i,text,color,ms=820){
   a.finished.then(()=>el.remove());
 }
 export function windup(turn,speed) {
-  const big=turn.moves.includes(3);
-  tone(big?230:420,big?1060:160,.32/speed,0,'triangle',.11);
   targets.forEach((el,i)=>{
     const move=turn.moves[i],d=i?-1:1;
+    const kind=turn.after[i].id;
+    const fx=move===3?specialFX[kind]:null;
+    if(fx) signature(tone,fx,false,speed);
+    else if(move===2) signature(tone,'guard',false,speed);
+    else if(move===1) tone(60,195,.41/speed,.04,'sawtooth',.045);
+    else tone(1050,280,.13/speed,.16,'triangle',.13);
     if(!lowMotion) {
-      const prep=-d*(move===3?16:7), lunge=d*[45,30,-8,13][move];
-      el.animate([{transform:'translate(0)'},{transform:'translateX('+prep+'%)',offset:.26},{transform:'translate('+lunge+'%,-8%)',offset:.6},{transform:'translate(0)'}],{easing:'ease-in-out',duration:840/speed});
+      el.animate(motion(fx||['quick','heavy','guard'][move],d),{easing:'ease-in-out',duration:(move===0?590:920)/speed});
     }
     if (move===3) burst(i,turn.after[i].id);
-    projectiles.push({side:i,miss:turn.miss[i],big:move===3,shield:move===2,palette:palettes[turn.after[i].id],
-      start:performance.now()+240/speed,duration:345/speed});
+    const launch=[345,255,45,80][move];
+    projectiles.push({side:i,miss:turn.miss[i],fx,fast:move===0,shield:move===2,palette:palettes[kind],
+      start:performance.now()+launch/speed,duration:(590-launch)/speed});
   });
 }
 export function impact(turn,speed) {
@@ -128,6 +147,11 @@ export function impact(turn,speed) {
   } else tone(420,220,.18);
   targets.forEach((el,i)=>{
     const lost=turn.dmg[1-i];
+    if(turn.specials[1-i]) {
+      const fx=specialFX[turn.after[1-i].id];
+      signature(tone,fx,true,speed);
+      projectiles.push({side:i,fx,hit:true,start:performance.now(),duration:670/speed});
+    }
     if (lost) {
       burst(i,turn.after[1-i].id);
       const d=i?1:-1;

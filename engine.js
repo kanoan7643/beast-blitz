@@ -6,6 +6,15 @@ export const species = [
   {name:'雷翼蝠', element:'bolt',   color:'#dba0ff', move:'雷鳴擊', skill:'造成 37 點傷害，削減對方 1 格能量',role:'干擾', weights:[36,35,29]},
 ];
 export const LIMIT = 8, MAX_LEVEL = 10, STEP = 30, CAP = (MAX_LEVEL-1)*STEP;
+export const types={
+  fire:{name:'火',beats:'leaf',color:'#ff875b'},
+  leaf:{name:'草',beats:'bolt',color:'#abe872'},
+  bolt:{name:'雷',beats:'ice',color:'#ffda5a'},
+  ice:{name:'冰',beats:'fire',color:'#82e3ff'},
+  normal:{name:'無',beats:null,color:'#cdc4e6'}
+};
+export const advantage=(a,b)=>types[a].beats===b?1:types[b].beats===a?-1:0;
+export const adjust=(damage,edge)=>Math.round(damage*(edge>0?1.2:edge<0?.9:1));
 export const MISS = [0.08,0.20,0,0.12];
 export const actions = ['快攻','重擊','格擋','必殺'];
 export const level = xp => Math.min(MAX_LEVEL, Math.floor(xp / STEP)+1);
@@ -15,7 +24,7 @@ export const reward = outcome => outcome === 'win' ? [18,2] : outcome === 'draw'
 export const isFighter = f => !!f && Number.isInteger(f.id) && !!species[f.id] &&
   Number.isInteger(f.lv) && f.lv >= 1 && f.lv <= MAX_LEVEL;
 
-function rng(seed) {
+export function rng(seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6D2B79F5) >>> 0;
@@ -55,7 +64,11 @@ function hit(attacker, a, b, missed, otherMissed) {
 }
 
 export function exchange(pair, moves, miss) {
-  const dmg = pair.map((f,i)=>hit(f,moves[i],moves[1-i],miss[i],miss[1-i]));
+  const edges=pair.map((f,i)=>advantage(species[f.id].element,species[pair[1-i].id].element));
+  const dmg = pair.map((f,i)=>{
+    const amount=hit(f,moves[i],moves[1-i],miss[i],miss[1-i]);
+    return moves[i]===3&&moves[1-i]===2?amount:adjust(amount,edges[i]);
+  });
   const specials = moves.map((m,i)=>m === 3 && !miss[i] && moves[1-i] !== 2);
   const after = pair.map((f,i)=>{
     const heal = specials[i] && f.id === 2 ? 9 : 0;
@@ -65,7 +78,7 @@ export function exchange(pair, moves, miss) {
     const drained = specials[1-i] && pair[1-i].id === 3;
     return {...f, hp, power:Math.max(0,Math.min(3,gain)-Number(drained)), last:moves[i], before:f.last};
   });
-  return {moves,miss,dmg,after,specials};
+  return {moves,miss,dmg,after,specials,edges};
 }
 
 export function simulate(fighters, seed) {

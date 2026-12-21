@@ -1,6 +1,6 @@
 import {species,form} from './engine.js';
-import {sprite,icon,drawAll} from './art.js';
-import {Room} from './network.js';
+import {sprite,icon,drawAll} from './art.js?v=2';
+import {Room} from './network.js?v=2';
 import qr from './vendor/qr.js';
 
 const $=id=>document.getElementById(id);
@@ -9,9 +9,10 @@ export function openLobby(ui) {
   const stop=()=>{if(!matched) link?.close()};
   const modal=(title,body)=>ui.modal(title,body,stop);
   function setup(message=''){
-    const levels=ui.roster(), mine=ui.myFighter();
-    modal('連線對戰',`<div class="lobby">
-      <p>選擇出戰怪獸</p><div class="miniRoster">${species.map((s,i)=>`<button data-pick="${i}" aria-pressed="${mine.id===i}">${sprite(i,form(levels[i]))}${s.name}</button>`).join('')}</div>
+    const levels=ui.roster?.(), mine=ui.myFighter();
+    const picker=ui.petInfo||`<p>選擇出戰怪獸</p><div class="miniRoster">${species.map((s,i)=>`<button data-pick="${i}" aria-pressed="${mine.id===i}">${sprite(i,form(levels[i]))}${s.name}</button>`).join('')}</div>`;
+    modal(ui.protocol?'養育連線對戰':'快速連線對戰',`<div class="lobby">
+      ${picker}
       <form id="enter">
         <label for="code">朋友的房間碼</label>
         <div><input id="code" type="text" inputmode="numeric" pattern="[0-9]{6}" placeholder="6 位數" autocomplete="off" maxlength="6" required value="${code}"><button id="join" class="gold cta">加入對戰</button></div>
@@ -38,7 +39,7 @@ export function openLobby(ui) {
   }
   function wait(number) {
     const url=new URL(location.href);
-    url.hash='room='+number;
+    url.hash=(ui.protocol?'care=':'room=')+number;
     const image=qr(0,'M');image.addData(url.href);image.make();
     modal('等待朋友加入',`<div class="waiting">
       <div class="roomCode">${number}</div>
@@ -75,7 +76,7 @@ export function openLobby(ui) {
       },
       rival(){if(matched)ui.rival()},
       error(s){if(matched)ui.leave(s);else setup(s)}
-    });
+    },ui.protocol);
     link.start(ui.myFighter(),hosting?'':code);
   }
   setup();

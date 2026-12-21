@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {readSave,blankSave,grow,level,form,CAP,maxHP,exchange,simulate,MAX_LEVEL,LIMIT,isFighter} from '../engine.js';
 import {sample} from './balance.js';
 
-const pair = [{id:0,lv:1,hp:100,power:0},{id:1,lv:1,hp:100,power:0}];
+// Use the same species for baseline numbers. Cross-element cases run separately.
+const pair = [{id:0,lv:1,hp:100,power:0},{id:0,lv:1,hp:100,power:0}];
 test('快攻 > 重擊 > 格擋 > 快攻，失手改變結果',()=>{
   for(const [a,b] of [[0,1],[1,2],[2,0]]) {
     const t=exchange(pair,[a,b],[false,false]);
@@ -24,7 +25,7 @@ test('必殺技、格擋、能量和治療',()=>{
   assert.equal(vs(3).after[1].power,1);
   assert.equal(vs(2,2).after[0].hp,75);
   assert.equal(vs(0,2).dmg[0],6);
-  assert.deepEqual(vs(1,1,true).dmg,[0,29]);
+  assert.deepEqual(vs(0,1,true).dmg,[0,29]);
 });
 test('養成、滿等上限與資料恢復',()=>{
   const save=blankSave();

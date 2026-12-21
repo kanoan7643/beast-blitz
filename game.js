@@ -1,7 +1,8 @@
-import {species,actions,level,maxHP,form,STEP,CAP,simulate,blankSave,readSave,grow} from './engine.js';
-import {sprite,icon,drawAll,atlas} from './art.js';
-import {audio,tone,chime,windup,impact,burst,floating} from './effects.js';
-import {openLobby} from './lobby.js';
+import {species,actions,level,maxHP,form,STEP,CAP,simulate,blankSave,readSave,grow} from './engine.js?v=2';
+import {sprite,icon,drawAll,atlas} from './art.js?v=2';
+import {audio,tone,chime,windup,impact,burst,floating} from './effects.js?v=2';
+import {openLobby} from './lobby.js?v=2';
+import {createNursery} from './care.js';
 
 const $ = id=>document.getElementById(id);
 const show = (id,on=true)=>$(id).toggleAttribute('hidden',!on);
@@ -25,6 +26,7 @@ let rival={id:save.selected===1?0:1,lv:1};
 let state='home', room=null, online=false, speed=1, timer, rivalWaiting=false, leftMessage='';
 const dialog=$('popup');
 let dismiss=null;
+let caring=true,nursery;
 
 function notice(message) {
   clearTimeout(timer);
@@ -58,27 +60,30 @@ document.addEventListener('click',e=>{
 },true);
 
 function settings(){
-  document.body.classList.toggle('lcd',save.lcd);
-  $('lcd').setAttribute('aria-pressed',save.lcd);
+  const lcd=caring?nursery.lcd():save.lcd;
+  document.body.classList.toggle('lcd',lcd);
+  $('lcd').setAttribute('aria-pressed',lcd);
   $('sound').setAttribute('aria-pressed',save.sound);
   $('sound').innerHTML=icon(save.sound?'sound':'mute');
   $('sound').title=save.sound?'關閉音效':'開啟音效';
-  $('lcd').title=save.lcd?'切換彩色螢幕':'切換懷舊液晶螢幕';
+  $('lcd').title=lcd?'切換彩色螢幕':'切換懷舊液晶螢幕';
 }
 $('lcd').onclick=()=>{
+  if(caring){nursery.toggleLCD();settings();return}
   save.lcd=!save.lcd;persist();settings();drawAll($('stage'),save.lcd);
 };
 $('sound').onclick=()=>{
   save.sound=!save.sound;persist();settings();audio(save.sound);tone(784,1047,.1);
 };
 $('help').onclick=()=>{
+  if(caring) return nursery.guide();
   modal('對打說明',`<div class="guide">
     <h3>挑一隻怪獸就能開打</h3>
     <p>「單人快打」挑戰電腦。「連線對戰」由一人建立房間，朋友掃碼或輸入房間碼加入。配對完成即自動對打。</p>
     <h3>怎麼決勝負？</h3>
     <p>HP 先歸零就輸。最多 8 回合，結束時剩餘 HP 較多的一方獲勝，同血量算平手。</p>
     <div class="tips"><b>快攻</b>打斷重擊<span>8% 失手</span><b>重擊</b>擊破格擋<span>20% 失手</span><b>格擋</b>反制快攻<span>減免必殺</span><b>必殺</b>能量滿自動施放<span>12% 失手</span></div>
-    <p>怪獸會按個性、雙方血量、能量和上一輪出招自行選招。每回合累積 1 格能量，受傷較多再加 1 格。集滿 3 格後，下回合放必殺。格擋能把必殺傷害降至 6 點，並擋下額外效果。</p>
+    <p>怪獸會按個性、雙方血量、能量和上一輪出招自行選招。不同屬性會相剋，試著從交手中找出規律。每回合累積 1 格能量，受傷較多再加 1 格。集滿 3 格後，下回合放必殺。格擋能把必殺傷害降至 6 點，並擋下額外效果。</p>
     <h3>如何養成？</h3><p>出戰贏得 18 經驗與 2 顆果實，平手 15 經驗，落敗 12 經驗，兩者都拿 1 顆果實。每顆可餵任一隻怪獸，加 10 經驗。每 30 經驗升級，3 級、6 級進化，最高 10 級。升級提升 HP，每次進化增加 1 點攻擊傷害。</p>
     <p>${memoryOnly?'目前瀏覽器無法儲存進度，關閉分頁會遺失。':'進度存在這台裝置的瀏覽器。清除網站資料會重置進度。'}</p>
     <h3>本機戰績</h3><p>共 ${save.total} 場，獲勝 ${save.wins} 場。</p></div>`);
@@ -91,6 +96,7 @@ function changeState(next) {
   show('round',state==='fight');
   show('banner',false);
   $('help').disabled=state==='fight';
+  lockModes(state==='fight');
   document.body.dataset.page=next;
 }
 
@@ -283,8 +289,8 @@ function lobby(code) {
   });
 }
 $('online').onclick=()=>lobby('');
-window.addEventListener('pagehide',()=>{room?.close();closeModal()});
-window.addEventListener('pageshow',e=>{if(e.persisted && state!=='fight')home()});
+window.addEventListener('pagehide',()=>{room?.close();nursery.disconnect();closeModal()});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!busy())selectGame(caring)});
 document.querySelectorAll('[data-icon]').forEach(e=>e.outerHTML=icon(e.dataset.icon));
 for (let k=0;k<120;k++) {
   const star=document.createElement('i');
@@ -293,15 +299,34 @@ for (let k=0;k<120;k++) {
   star.style.cssText=`left:${(k*43.387)%100}%;top:${(k*k*7.724+23)%100}%;--s:${size}px;--t:${2+k%4}s;color:${['#a586f6','#589dff','#8e7fee','#7164cd','#cfa5ff'][k%5]}`;
   $('stars').append(star);
 }
-settings();home();
+function lockModes(on) {
+  $('careMode').disabled=$('quickMode').disabled=on;
+}
+function busy(){return caring?nursery.busy():state==='fight'}
+nursery=createNursery({modal,closeModal,notice,settings,lockModes,rand,sleep});
+function selectGame(isCare) {
+  if(busy()) return;
+  closeModal();room?.close();room=null;nursery.disconnect();
+  caring=isCare;
+  document.body.dataset.game=caring?'care':'quick';
+  $('careMode').setAttribute('aria-pressed',caring);
+  $('quickMode').setAttribute('aria-pressed',!caring);
+  try{localStorage.setItem('beast-blitz-mode',caring?'care':'quick')}catch{}
+  settings();
+  if(caring) nursery.home(); else home();
+}
+$('careMode').onclick=()=>{if(!caring)selectGame(true)};
+$('quickMode').onclick=()=>{if(caring)selectGame(false)};
+let preferred=true;
+try {preferred=localStorage.getItem('beast-blitz-mode')!=='quick'}catch{}
+selectGame(preferred);
 function visitInvite() {
-  const invitation=location.hash.match(/^#room=(\d{6})$/);
+  const invitation=location.hash.match(/^#(room|care)=(\d{6})$/);
   if(!invitation) return;
   history.replaceState(null,'',location.pathname+location.search);
-  if(state==='fight') { notice('本場結束後，請再開啟邀請連結。');return; }
-  closeModal();
-  if(state==='result') home();
-  lobby(invitation[1]);
+  if(busy()) { notice('本場結束後，請再開啟邀請連結。');return; }
+  selectGame(invitation[1]==='care');
+  if(caring) nursery.invite(invitation[2]);else lobby(invitation[2]);
 }
 visitInvite();
 window.addEventListener('hashchange',visitInvite);

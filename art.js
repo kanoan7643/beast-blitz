@@ -1,5 +1,10 @@
 // Original pixel icons. The atlas coordinates are square source windows in game pixels.
 const glyphs = {
+  save:'<path d="M4 3h13l4 4v14H3V3z M8 3v6h8V3 M7 21v-8h10v8"/>',
+  book:'<path d="M12 6Q8 3 2 5v15q6-2 10 0 4-2 10 0V5q-6-2-10 1v14M6 9h2m-2 4h2m8-4h2m-2 4h2"/>',
+  train:'<path d="M2 10v4M5 6v12M8 8v8m0-4h8m0-4v8m3-10v12m3-8v4" stroke-width="2.7"/>',
+  music:'<path d="M6 16V6l13-3v10M6 10l13-3"/><circle cx="4" cy="18" r="2.6" fill="currentColor"/><circle cx="17" cy="15" r="2.6" fill="currentColor"/>',
+  sun:'<circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
   shield:'<path d="M12 2 3 5v6q0 7 9 11 9-4 9-11V5zM12 6v11"/>',
   sound: '<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14"/>',
   mute: '<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="m16 10 5 5m0-5-5 5"/>',

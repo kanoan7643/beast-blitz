@@ -25,6 +25,7 @@ async function compare(a,b) {
 }
 async function train(){
   const p=await app.page(375,667);
+  await p.tap('#quickMode');
   await p.tap('.card[data-id="2"]');
   await p.tap('#raise');await p.waitForSelector('#forms canvas[width="500"]');
   await p.tap('#feed');await p.tap('#feed');await p.tap('#feed');
@@ -60,6 +61,7 @@ async function train(){
 }
 async function duel(){
   const [a,b]=await Promise.all([app.page(),app.page(430,932)]);
+  await a.tap('#quickMode');
   await a.waitForSelector('.card');await a.evaluate(()=>document.fonts.ready);
   await screenshot(a,'home');
   await a.tap('#online');await screenshot(a,'lobby');await a.tap('#create');
@@ -105,6 +107,9 @@ async function duel(){
 async function sizes(){
   for(const [w,h] of [[320,568],[360,640],[390,844],[412,915],[768,1024],[844,390],[1280,720],[1440,900]]){
     const p=await app.page(w,h);
+    await p.waitForSelector('#heat');
+    await screenshot(p,'incubator'+w);
+    await p.click('#quickMode');
     await p.waitForSelector('.card');
     await p.evaluate(()=>document.fonts.ready);
     const dim=await p.evaluate(()=>({width:document.body.scrollWidth,win:innerWidth,height:document.body.scrollHeight,vh:innerHeight,bottom:document.getElementById('online').getBoundingClientRect().bottom}));
