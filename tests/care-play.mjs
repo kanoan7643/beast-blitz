@@ -57,7 +57,8 @@ async function connect() {
   await a.tap('#careAgain');
   await b.waitForFunction(()=>document.getElementById('nextStatus').textContent.includes('朋友已準備'));
   await b.tap('#careAgain');
-  await Promise.all([a,b].map(p=>p.waitForSelector('#post:empty')));
+  // The mobile rematch reclaims the empty button row for the two screens.
+  await Promise.all([a,b].map(p=>p.waitForSelector('body[data-page="fight"] #post:empty',{state:'attached'})));
   await compare(a,b);
   await b.tap('#careBack');await a.waitForSelector('#careAgain:disabled');await a.tap('#careBack');
   assert.equal((await stored(b)).pets[0].played,2);
