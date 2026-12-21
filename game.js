@@ -330,4 +330,5 @@ function visitInvite() {
 }
 visitInvite();
 window.addEventListener('hashchange',visitInvite);
+atlas(0).catch(()=>{});
 for(const n of [1,2]) setTimeout(()=>atlas(n).catch(()=>{}),1500*n);

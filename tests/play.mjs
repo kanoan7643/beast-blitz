@@ -12,6 +12,15 @@ const screenshot=async (page,file)=>{
 async function save(page) {
   return page.evaluate(()=>JSON.parse(localStorage.getItem('beast-blitz-v1')));
 }
+async function quickScreen(page) {
+  await page.waitForFunction(()=>document.querySelectorAll('#roster canvas[width="500"]').length===4 &&
+    document.querySelectorAll('#stage .fighter canvas[width="500"]').length===2);
+  await page.evaluate(()=>document.fonts.ready);
+  assert.equal(await page.locator('.quickShell:visible').count(),2);
+  assert(await page.isVisible('.quickPlug'));
+  const [left,plug,right]=await Promise.all(['.quickShell.mango','.quickPlug','.quickShell.ocean'].map(s=>page.locator(s).boundingBox()));
+  assert(left.x+left.width<right.x && plug.x<left.x+left.width && plug.x+plug.width>right.x);
+}
 async function fightResult(page) {
   await page.waitForSelector('#result:visible');
   return {result:await page.getAttribute('#result','data-outcome'),hp:await page.locator('.hpValue').allTextContents(),round:await page.textContent('#round')};
@@ -62,7 +71,7 @@ async function train(){
 async function duel(){
   const [a,b]=await Promise.all([app.page(),app.page(430,932)]);
   await a.tap('#quickMode');
-  await a.waitForSelector('.card');await a.evaluate(()=>document.fonts.ready);
+  await quickScreen(a);
   await screenshot(a,'home');
   await a.tap('#online');await screenshot(a,'lobby');await a.tap('#create');
   await a.waitForSelector('.roomCode');await screenshot(a,'room');
@@ -110,8 +119,7 @@ async function sizes(){
     await p.waitForSelector('#heat');
     await screenshot(p,'incubator'+w);
     await p.click('#quickMode');
-    await p.waitForSelector('.card');
-    await p.evaluate(()=>document.fonts.ready);
+    await quickScreen(p);
     const dim=await p.evaluate(()=>({width:document.body.scrollWidth,win:innerWidth,height:document.body.scrollHeight,vh:innerHeight,bottom:document.getElementById('online').getBoundingClientRect().bottom}));
     assert(dim.width<=dim.win && dim.bottom<=dim.vh,JSON.stringify(dim));
     console.log(w,dim);
