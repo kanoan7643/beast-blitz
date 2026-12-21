@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#100e26">
+  <meta name="description" content="挑選並培育你的像素怪獸，和朋友連線，在空島擂台全自動對打！">
+  <title>怪獸對打機 · Beast Blitz</title>
+  <link rel="icon" href="assets/mascot.svg" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff2" href="vendor/press.woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/sky.webp">
+  <link rel="preload" as="image" href="assets/rookie.webp">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="panels.css">
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+  <div id="stars" aria-hidden="true"></div>
+  <main>
+    <header>
+      <h1><img src="assets/mascot.svg" alt=""><span class="logo">怪獸<b>對打機</b><small>BEAST BLITZ</small></span></h1>
+      <div class="tools">
+        <button id="lcd" class="tool" aria-pressed="false" aria-label="液晶模式"><i data-icon="lcd"></i>液晶</button>
+        <button id="sound" class="tool" aria-pressed="true" aria-label="音效"></button>
+        <button id="help" class="tool" aria-label="玩法說明"><i data-icon="help"></i></button>
+      </div>
+    </header>
+    <section class="bezel" aria-label="對戰擂台">
+      <div class="stage" id="stage">
+        <div id="sky"></div>
+        <div class="hud" id="leftHUD"></div>
+        <div class="hud enemy" id="rightHUD"></div>
+        <div class="fighter" id="left"></div>
+        <div class="fighter enemy" id="right"></div>
+        <canvas id="bursts" aria-hidden="true"></canvas>
+        <svg id="versus" aria-label="VS" role="img" viewBox="0 0 156 116">
+          <defs>
+            <linearGradient id="gold" x2="0" y2="1">
+              <stop stop-color="#fffbe5"/><stop offset=".37" stop-color="#fff798"/><stop offset=".39" stop-color="#ffdf41"/><stop offset="1" stop-color="#ff9619"/>
+            </linearGradient>
+            <path id="vsText" d="M8 25H35L38 62L56 25H81L48 86H21ZM87 25H146L140 42H102L100 49H130L136 56L128 78L118 86H60L68 68H107L109 61H79L74 54L81 32Z"/>
+          </defs>
+          <g transform="rotate(-7 78 57)" stroke-linejoin="miter" stroke-miterlimit="2">
+            <path d="M104 3 73 46 103 45 48 112 67 67 44 67Z" stroke="#311733" fill="#ffab1d" stroke-width="6"/>
+            <path d="M1 46H35L35 53H9zm145 17-5 8h-23v-8z" fill="#fff3a2"/>
+            <use href="#vsText" y="6" fill="#da461a" stroke="#281328" stroke-width="11"/>
+            <use href="#vsText" y="4" fill="#e55c28" stroke="#281328" stroke-width="7"/>
+            <use href="#vsText" stroke="#281328" stroke-width="7" fill="url(#gold)" paint-order="stroke"/>
+          </g>
+        </svg>
+        <div id="round" hidden></div>
+        <div id="banner" hidden></div>
+      </div>
+    </section>
+    <section id="home" class="controls">
+      <div class="strip">
+        <h2><span class="slashes"></span>選擇怪獸</h2>
+        <span class="rule"></span>
+        <button id="raise" aria-label="餵食與養成"><i data-icon="fruit"></i><span id="fruitCount"></span><span class="feedLabel">餵食</span><i data-icon="right"></i></button>
+      </div>
+      <div class="roster" id="roster" role="group" aria-label="選擇怪獸"></div>
+      <div class="pair">
+        <button class="cta purple" id="solo"><i data-icon="bot"></i>單人快打</button>
+        <button class="cta gold" id="online"><i data-icon="wifi"></i>連線對戰</button>
+      </div>
+      <div id="caption"><span></span>全自動戰鬥 <b>·</b> 每局約 12 秒<span></span></div>
+    </section>
+    <section id="fight" class="controls" hidden>
+      <div class="strip">
+        <h2><span class="slashes"></span><span id="mode"></span></h2>
+        <span class="rule"></span>
+        <button id="speed" class="mini">1× 速度</button>
+        <span id="live" hidden>已連線</span>
+      </div>
+      <div id="log" aria-live="polite"></div>
+    </section>
+    <section id="result" aria-label="對戰結算" class="controls" hidden>
+      <div id="prizes"></div>
+      <div class="pair">
+        <button class="cta purple" id="back"><i data-icon="home"></i>回主畫面</button>
+        <button class="cta gold" id="again"></button>
+      </div>
+      <div id="againStatus" role="status"></div>
+    </section>
+    <dialog id="popup" aria-labelledby="title">
+      <div class="modalTop"><h2 id="title"></h2><button class="tool" id="close" aria-label="關閉"><i data-icon="close"></i></button></div>
+      <div id="content"></div>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+    <noscript>請開啟 JavaScript 來遊玩怪獸對打機。</noscript>
+  </main>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "beast-blitz",
+  "description": "怪獸對打機 • 手機雙人連線與單人快打",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.js",
+    "test": "node --test tests/*.test.js",
+    "test:browser": "node tests/play.mjs",
+    "vendor": "node scripts/vendor.js"
+  },
+  "dependencies": {
+    "@fontsource/press-start-2p": "5.3.1",
+    "peerjs": "1.5.5",
+    "qrcode-generator": "2.0.4"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
