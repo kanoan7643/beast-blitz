@@ -20,14 +20,17 @@ async function geometry(mode,phase) {
       const c=rect(care?'.twin .joint':'.quickPlug');
       if(document.body.dataset.page!==phase)problems.push('battle state changed');
       if(!inside(a,viewport)||!inside(b,viewport))problems.push('clipped');
-      if(vertical ? !(a.bottom<b.top && c.top<a.bottom && c.bottom>b.top) : !(a.right<b.left && c.left<a.right && c.right>b.left))
+      if(vertical ? !(b.bottom<a.top && c.top<b.bottom && c.bottom>a.top) : !(a.right<b.left && c.left<a.right && c.right>b.left))
         problems.push('connector');
+      const rival=document.querySelector(care?'#device1 .outerShell':'#right');
+      if((getComputedStyle(rival).rotate==='180deg')!==vertical)problems.push('rival orientation');
+      if(!vertical && phase==='fight' && a.height<innerHeight*.70)problems.push('small landscape arena');
       if(a.width<innerWidth*(vertical?.82:.40)||a.height<innerHeight*(vertical?.24:.45))problems.push('small shell');
       for(const [i,shell] of [a,b].entries()){
         const hud=rect(care?'#device'+i+' .gauge':i?'#rightHUD':'#leftHUD');
         const image=rect(care?'#screen'+i:i?'#right':'#left');
         if(!inside(hud,shell)||!inside(image,shell))problems.push('HUD / monster outside '+i);
-        if(care && hud.bottom>=image.top)problems.push('gauge overlap');
+        if(care && (vertical && i ? hud.top<=image.bottom : hud.bottom>=image.top))problems.push('gauge overlap');
         if(image.height<78 || (care && image.width<innerWidth*(vertical?.74:.34)))problems.push('small screen');
       }
       for(const node of document.querySelectorAll('button')){

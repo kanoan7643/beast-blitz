@@ -1,8 +1,8 @@
 import {species,actions,level,maxHP,form,STEP,CAP,simulate,blankSave,readSave,grow} from './engine.js?v=2';
 import {sprite,icon,drawAll,atlas} from './art.js?v=2';
-import {audio,tone,chime,windup,impact,burst,floating} from './effects.js?v=2.1';
+import {audio,tone,chime,windup,impact,burst,floating} from './effects.js?v=2.2';
 import {openLobby} from './lobby.js?v=2';
-import {createNursery} from './care.js?v=2.1';
+import {createNursery} from './care.js?v=2.2';
 
 const $ = id=>document.getElementById(id);
 const show = (id,on=true)=>$(id).toggleAttribute('hidden',!on);

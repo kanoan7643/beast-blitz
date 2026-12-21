@@ -340,28 +340,31 @@ export function screen(canvas,data,now) {
     const side=flip?-1:1;
     const scale=strike.special?1.15:.65;
     if(vertical){
-      // In portrait, meet the contacts at the centre of the upper/lower edge.
-      c.save();c.translate(56,32);c.rotate(Math.PI/2);
+      // Both screens fire upward locally. CSS rotates the rival screen.
+      c.save();c.translate(56,32);c.rotate(-Math.PI/2);
       if(attack&&age>=760&&age<=1310){
         const t=(age-760)/550;
-        renderMove(c,strike.fx,t,0,side*38,side*17*(t-1),side,lcd,false,scale);
+        renderMove(c,strike.fx,t,0,48,0,1,lcd,false,scale);
       }
-      if(!attack&&age>=1380&&age<1790){
-        const t=(age-1380)/410;
-        renderMove(c,strike.fx,t,side*36,0,strike.miss?side*24*t:0,-side,lcd,false,scale);
+      if(!attack&&age>=1380&&age<1740){
+        const t=(age-1380)/360;
+        renderMove(c,strike.fx,t,46,0,strike.miss?24*t:0,-1,lcd,false,scale);
       }
       c.restore();
     } else {
-      if(attack&&age>=760&&age<=1310)renderMove(c,strike.fx,(age-760)/550,flip?36:76,flip?-4-pad:116+pad,31,side,lcd,false,scale);
-      if(!attack&&age>=1380&&age<1790)renderMove(c,strike.fx,(age-1380)/410,flip?-3-pad:115+pad,56,strike.miss?13:32,-side,lcd,false,scale);
+      if(attack&&age>=760&&age<=1310)renderMove(c,strike.fx,(age-760)/550,flip?36:76,flip?-16-pad:128+pad,31,side,lcd,false,scale);
+      if(!attack&&age>=1380&&age<1740)renderMove(c,strike.fx,(age-1380)/360,flip?-14-pad:126+pad,56,strike.miss?13:32,-side,lcd,false,scale);
     }
     if(damage&&age<2530)renderMove(c,strike.fx,(age-1740)/790,56,56,31,-side,lcd,true,scale);
     if(damage&&age<2790){
+      c.save();
+      if(vertical&&flip){c.translate(112,64);c.rotate(Math.PI)}
       c.fillStyle=lcd?ink:'#791e35';
       const label=String(strike.damage);
       const offset=56-(label.length*9+8)/2;
       c.fillRect(Math.floor(offset),9,6,2);
       for(let j=0;j<label.length;j++)for(let k=0;k<15;k++)if(digits[label[j]][k]==='1')c.fillRect(Math.floor(offset)+9+j*9+(k%3)*2,5+Math.floor(k/3)*2,2,2);
+      c.restore();
     }
   }
 }

@@ -168,7 +168,7 @@
   .bezel #sky~.fighter.enemy,body[data-game=quick]:not([data-page=home]) #sky~.fighter.enemy{left:calc(75% + var(--link)/4)}
 }
 
-/* Portrait phones. Player one is above the contacts, the rival below. */
+/* Portrait phones. Both consoles face the contacts. Keep readouts upright. */
 @media (orientation:portrait) and (max-width:840px) {
   body{--link:clamp(24px,6.5vw,36px)}
   body[data-game] main{max-width:680px}
@@ -197,17 +197,21 @@
   .careBattle>.twin{
     grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr));
   }
-  .twin .device{--slideX:0px;--slideY:var(--travel)}
-  .twin .joint,.joint{transform:translate(-50%,-50%) rotate(90deg)}
-  #sky{flex-direction:column}
+  .twin .device{--slideX:0px;--slideY:calc(-1 * var(--travel))}
+  .twin .joint,.joint{transform:translate(-50%,-50%) rotate(-90deg)}
+  .twin #device1{grid-row:1}
+  .twin #device1 .outerShell,.quickShell.ocean,#sky~.fighter.enemy{rotate:180deg}
+  .twin #device1 .gauge{top:auto;bottom:clamp(8px,2.5vmin,14px)}
+  .fighter.enemy .float{rotate:180deg}
+  #sky{flex-direction:column-reverse}
   .quickShell{width:100%;height:calc(50% - var(--link)/2)}
-  #sky~.hud{left:9%;top:6%;width:82%}
-  #sky~.hud.enemy{right:9%;top:calc(56% + var(--link)/2)}
+  #sky~.hud{left:9%;top:calc(56% + var(--link)/2);width:82%}
+  #sky~.hud.enemy{right:9%;top:auto;bottom:calc(56% + var(--link)/2)}
   .bezel #sky~.fighter,body[data-game=quick]:not([data-page=home]) #sky~.fighter{
-    left:46%;width:min(54cqw,28cqh);bottom:calc(57% + var(--link)/2);
+    left:50%;width:min(54cqw,28cqh);bottom:7%;
   }
   .bezel #sky~.fighter.enemy,body[data-game=quick]:not([data-page=home]) #sky~.fighter.enemy{
-    left:54%;bottom:7%;
+    left:50%;top:7%;bottom:auto;
   }
   #sky~#round{padding:.55em .9em}
   #home .strip{margin-bottom:clamp(7px,2.6vw,14px)}
@@ -280,6 +284,21 @@
 @media (orientation:landscape) and (max-height:560px) {
   body{--pad-top:max(6px,env(safe-area-inset-top));--gutter:clamp(12px,2vw,26px);--space:9px;--link:clamp(23px,4.2vw,54px)}
   body[data-game] main{max-width:1180px}
+  /* A single toolbar leaves the remaining height for the two screens. */
+  body[data-game][data-page=fight] main{
+    grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-rows:auto minmax(0,1fr);
+  }
+  body[data-page=fight] header{grid-column:3}
+  body[data-page=fight] :is(#log,#announce){grid-area:1 / 2;align-self:center;padding:0 4px}
+  body[data-page=fight] :is(.rule,.slashes,#speed span){display:none}
+  body[data-page=fight] #announce{flex-direction:column;gap:0}
+  body[data-page=fight] #announce h2{font-size:clamp(16px,4.6vh,22px)}
+  body[data-page=fight] #announce p{font-size:clamp(13px,3.7vh,18px)}
+  body[data-page=fight] #log .choice{gap:4px;font-size:clamp(14px,2vw,20px)}
+  body[data-page=fight] .twin .keyPad{display:none}
+  body[data-page=fight] .twin .device .outerShell{padding-bottom:10px}
+  body[data-game=quick][data-page=fight] #sky~.fighter{width:min(31cqw,60cqh);bottom:13%}
   body[data-game=quick] main,body[data-game=care]:is([data-page=fight],[data-page=result]) main{min-height:285px}
   header{flex-wrap:nowrap;margin:0}
   header .logo{font-size:clamp(19px,3.15vw,30px)}
@@ -381,8 +400,8 @@
 
 /* Shallow menu previews keep the picture and stats side by side. */
 @media (orientation:portrait) and (max-width:840px) {
-  body[data-page=home] #sky~.fighter{left:30%;bottom:calc(57% + var(--link)/2);width:min(40cqw,30cqh)}
-  body[data-page=home] #sky~.fighter.enemy{left:70%;bottom:7%}
-  body[data-page=home] #sky~.hud{left:auto;right:9%;width:41%;top:12%}
-  body[data-page=home] #sky~.hud.enemy{right:auto;left:9%;top:calc(62% + var(--link)/2)}
+  body[data-page=home] #sky~.fighter{left:30%;bottom:7%;width:min(40cqw,30cqh)}
+  body[data-page=home] #sky~.fighter.enemy{left:70%;top:7%;bottom:auto}
+  body[data-page=home] #sky~.hud{left:auto;right:9%;width:41%;top:calc(62% + var(--link)/2)}
+  body[data-page=home] #sky~.hud.enemy{right:auto;left:9%;top:auto;bottom:calc(62% + var(--link)/2)}
 }

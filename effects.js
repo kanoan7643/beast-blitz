@@ -13,6 +13,8 @@ export const stacked=matchMedia('(orientation: portrait) and (max-width: 840px)'
 // Measure the anchors in stage space. CSS moves the two fighters when the
 // phone turns. offset* deliberately excludes the transient lunge animations.
 const anchors=[];
+const screens=document.querySelectorAll('.quickShell i');
+let glass;
 const palettes = [['#ff424b','#ffb107','#fff680'],['#54a5fc','#67f7ff','#edffff'],['#4edf81','#a9f154','#ffff96'],['#aa56ff','#ee7eff','#fff450']];
 
 export function audio(enable) {
@@ -46,12 +48,22 @@ const resize=new ResizeObserver(()=>{
   canvas.width=Math.min(620,Math.round(canvas.clientWidth*.64));
   canvas.height=Math.round(canvas.width*canvas.clientHeight/canvas.clientWidth);
   const k=canvas.width/canvas.clientWidth;
+  // The visible LCD is the content box inside each padded bezel.
+  const stage=canvas.getBoundingClientRect();
+  glass=new Path2D();
   targets.forEach((el,i)=>{
-    anchors[i]={x:el.offsetLeft*k,y:(el.offsetTop+el.offsetHeight*.5)*k,size:el.offsetWidth*k};
+    const screen=screens[i],box=screen.getBoundingClientRect();
+    const pad=parseFloat(getComputedStyle(screen).paddingTop);
+    const pane=new Path2D();
+    pane.roundRect((box.left-stage.left+pad)*k,(box.top-stage.top+pad)*k,
+      (box.width-2*pad)*k,(box.height-2*pad)*k,
+      parseFloat(getComputedStyle(screen,'::before').borderRadius)*k);
+    glass.addPath(pane);
+    anchors[i]={pane,x:el.offsetLeft*k,y:(el.offsetTop+el.offsetHeight*.5)*k,size:el.offsetWidth*k};
   });
   sparks.length=0;
 });
-[canvas,...targets].forEach(el=>resize.observe(el));
+[canvas,...targets,...screens].forEach(el=>resize.observe(el));
 function rect(x,y,w,h,color) {
   ctx.fillStyle=color;
   ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));
@@ -63,6 +75,8 @@ function frame(time) {
   last=time;
   const w=canvas.width,h=canvas.height;
   ctx.clearRect(0,0,w,h);
+  ctx.save();
+  ctx.clip(glass);
   if (!lowMotion) for(let i=1;i<21;i++) {
     const x=w*((i*.617 + time/62000)%1);
     const y=h*(.95-((time/(6100+200*i)+i*.089)%1)*.78);
@@ -80,7 +94,10 @@ function frame(time) {
       renderMove(ctx,b.fx,p,src.x,src.x,src.y,b.side?-1:1,false,true,size/36);
       continue;
     }
+    if(!b.shield && p>.45 && p<.55)continue;
     ctx.save();
+    // Hide the handoff inside the connector, including long projectile tails.
+    if (!b.shield) ctx.clip(p<.5?src.pane:dest.pane);
     ctx.translate(src.x,src.y);
     ctx.rotate(Math.atan2(dy,dx));
     const start=size*.32;
@@ -119,6 +136,7 @@ function frame(time) {
     if(p.life<=0) {sparks.splice(i,1);continue;}
     rect(p.x,p.y,p.size,p.size,p.color);
   }
+  ctx.restore();
 }
 requestAnimationFrame(frame);
 
@@ -140,7 +158,8 @@ export function floating(i,text,color,ms=820){
 }
 export function windup(turn,speed) {
   targets.forEach((el,i)=>{
-    const move=turn.moves[i],d=i?-1:1;
+    // In portrait the rival is rotated, so both lunge up in local coordinates.
+    const move=turn.moves[i],d=stacked.matches||i?-1:1;
     const kind=turn.after[i].id;
     const fx=move===3?specialFX[kind]:null;
     if(fx) signature(tone,fx,false,speed);
@@ -151,7 +170,7 @@ export function windup(turn,speed) {
       el.animate(motion(fx||['quick','heavy','guard'][move],d,stacked.matches),{easing:'ease-in-out',duration:(move===0?590:920)/speed});
     }
     if (move===3) burst(i,turn.after[i].id);
-    const launch=[345,255,45,80][move];
+    const launch=[150,115,45,80][move];
     projectiles.push({side:i,miss:turn.miss[i],fx,fast:move===0,shield:move===2,palette:palettes[kind],
       start:performance.now()+launch/speed,duration:(590-launch)/speed});
   });
@@ -172,7 +191,7 @@ export function impact(turn,speed) {
     if (lost) {
       burst(i,turn.after[1-i].id);
       const d=i?1:-1;
-      const recoil=stacked.matches?'translate(0,'+d*9+'%)':'translate('+d*14+'%,-7%)';
+      const recoil=stacked.matches?'translate(0,9%)':'translate('+d*14+'%,-7%)';
       if(!lowMotion) el.animate([{filter:'brightness(3)'},{transform:recoil,filter:'brightness(1.7)',offset:.3},{transform:'translate(0)',filter:'brightness(1)'}],{duration:375/speed});
       floating(i,'−'+lost,lost>=30?'#ffde52':'#fff6e5',790/speed);
     } else if (turn.miss[i]) floating(i,'失手','#ffb7bc',790/speed);
